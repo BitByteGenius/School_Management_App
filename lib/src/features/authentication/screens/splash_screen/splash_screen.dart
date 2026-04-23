@@ -1,0 +1,94 @@
+import 'package:esc/src/common_widgets/appbar/fade_in_animation/animation_design.dart';
+import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_controller.dart';
+import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_model.dart';
+import 'package:esc/src/utils/constants/image_string.dart';
+import 'package:esc/src/utils/constants/sizes.dart';
+import 'package:esc/src/utils/constants/text_string.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class SplashScreen extends StatelessWidget {
+  SplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.put(FadeInAnimationController());
+    controller.startSplashAnimation();
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          //--- Yellow Circle ---
+          TFadeInAnimation(
+            durationInMs: 1600,
+            animate: TAnimatePosition(
+             // topBefore: 30,
+              topAfter: -30,
+              leftBefore: -30,
+              leftAfter: -50,
+            ),
+            child: const Image(
+              image: AssetImage(TImages.tSplashTopIcon),
+              width: 150,
+            ),
+          ),
+
+          //---- App Name and Tagline ---
+          TFadeInAnimation(
+            durationInMs: 2000,
+            animate: TAnimatePosition(
+              topBefore: -30,
+              topAfter: 100,
+              leftBefore: -30,
+              leftAfter: 50,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  TText.tAppName,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+                Text(
+                  TText.tAppTagLine,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ],
+            ),
+          ),
+
+          //---- Splash Screen Image ----
+          TFadeInAnimation(
+            durationInMs: 2400,
+            animate: TAnimatePosition(
+              bottomBefore: 0,
+              bottomAfter: 100,
+            ),
+            child: const Image(
+              image: AssetImage(TImages.tSplashImage),
+            ),
+          ),
+
+          //---- Green Circle ----
+          TFadeInAnimation(
+            durationInMs: 2400,
+            animate: TAnimatePosition(
+              bottomBefore: -50,
+              bottomAfter: 50,
+              rightBefore: TSizes.tDefaultSize,
+              rightAfter: TSizes.tDefaultSize,
+            ),
+            child: Container(
+              width: TSizes.tSplashContainerSize,
+              height: TSizes.tSplashContainerSize,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: const Color.fromARGB(255, 138, 244, 46),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

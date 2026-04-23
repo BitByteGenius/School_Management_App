@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "204206173326",
+    "project_id": "college-management-66a58",
+    "storage_bucket": "college-management-66a58.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204206173326:android:6811f1c730edd27faaeddf",
+        "android_client_info": {
+          "package_name": "com.example.esc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwiOJgOho2PG0gB-YXdEevjZ6t_6aTwNQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

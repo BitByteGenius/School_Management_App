@@ -1,0 +1,78 @@
+name: esc
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+# ✅ MAIN DEPENDENCIES
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  iconsax: ^0.0.8
+  google_fonts: ^8.0.2
+  smooth_page_indicator: ^2.0.1
+  liquid_swipe: ^3.1.0
+  flutter_otp_text_field: ^1.5.1+1
+  get: ^4.7.3
+  http: ^1.6.0
+  get_storage: ^2.1.1
+  intl: ^0.20.2
+  logger: ^2.6.2
+  phone_numbers_parser: ^9.0.21
+  url_launcher: ^6.3.2
+  firebase_core: ^4.7.0
+
+# ✅ DEV DEPENDENCIES (ONLY ONCE)
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.7
+
+# ✅ SPLASH CONFIG
+flutter_native_splash:
+  color: "#f7f6f1"
+  color_dark: "#272727"
+  image: assets/images/Burger.png
+  image_dark: assets/images/Burger.png
+
+  android_12:
+    image: assets/images/Burger.png
+    icon_background_color: "#f7f6f1"
+    image_dark: assets/images/Burger.png
+    icon_background_color_dark: "#272727"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/splash_image/
+    - assets/images/on_boarding_image/
+    - assets/images/welcome_images/
+    - assets/logo/
+    - assets/images/forget_password/
+    - assets/images/dashboard/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
