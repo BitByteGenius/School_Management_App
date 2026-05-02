@@ -1,5 +1,5 @@
-import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_controller.dart';
-import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_model.dart';
+import 'package:esc/src/common_widgets_log/appbar/fade_in_animation/fade_in_animation_controller.dart';
+import 'package:esc/src/common_widgets_log/appbar/fade_in_animation/fade_in_animation_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

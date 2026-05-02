@@ -1,20 +1,35 @@
 import 'package:esc/src/features/authentication/screens/forget_Password/forget_password_option/forget_password_model_bottom_sheet.dart';
-import 'package:esc/src/dashboard_core/admin/screens/dashboard/admin_dashboard.dart';
+import 'package:esc/src/features/controllers/login_controller.dart';
 import 'package:esc/src/utils/constants/sizes.dart';
 import 'package:esc/src/utils/constants/text_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LoginForm extends StatelessWidget {
-  const LoginForm({
+  LoginForm({
     super.key,
   });
+   
+   // Role Controller
+   //final RoleController controller = Get.put(RoleController());
+   
+
+
+  // Controllers
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  //  GetX Controller
+  final loginController = Get.put(LoginController());
 
   @override
   Widget build(BuildContext context) {
     return Form(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+        //-- Email----------------
         TextFormField(
+          controller: emailController,
           decoration: InputDecoration(
             label: Text(TText.tEmail),
             hintText: TText.tEmail,
@@ -22,12 +37,38 @@ class LoginForm extends StatelessWidget {
             border: OutlineInputBorder(),
           ),
         ),
+
+        //-----Role------------------------
+        SizedBox(height: TSizes.spaceBtwItems),
+        /*Obx(() => DropdownButtonFormField<String>(
+      value: controller.selectedRole.value.isEmpty
+          ? null
+          : controller.selectedRole.value,
+      decoration: InputDecoration(
+        labelText: TText.tRole,
+        hintText: TText.tRole,
+        prefixIcon: Icon(Icons.theater_comedy_sharp),
+        border: OutlineInputBorder(),
+      ),
+      items: controller.roles.map((role) {
+        return DropdownMenuItem(
+          value: role,
+          child: Text(role),
+        );
+      }).toList(),
+      onChanged: (value) {
+        controller.selectedRole.value = value!;
+      },
+      )),*/
+
+        //----- Pasword--------------
         SizedBox(height: TSizes.spaceBtwItems),
         Form(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextFormField(
+                controller: passwordController,
                 decoration: InputDecoration(
                   label: Text(TText.tPassword),
                   hintText: TText.tPassword,
@@ -59,11 +100,17 @@ class LoginForm extends StatelessWidget {
               //--- login Btn
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Get.to(() => Dashboard());
-                  },
-                  child: Text(TText.tLogin.toUpperCase()),
+                child: Obx(
+                  () => loginController.isLoading.value
+                      ? Center(child: CircularProgressIndicator())
+                      : OutlinedButton(
+                          onPressed: () {
+                            loginController.login(
+                              emailController.text.trim(),
+                              passwordController.text.trim());
+                          },
+                          child: Text(TText.tLogin.toUpperCase()),
+                        ),
                 ),
               ),
             ],

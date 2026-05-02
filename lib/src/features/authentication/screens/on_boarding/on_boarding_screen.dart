@@ -1,4 +1,4 @@
-import 'package:esc/src/features/authentication/controllers/on_boarding_controller.dart';
+import 'package:esc/src/features/authentication/screens/on_boarding/controller_onboarding/on_boarding_controller.dart';
 import 'package:esc/src/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

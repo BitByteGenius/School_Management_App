@@ -34,6 +34,7 @@ class TText {
   static String tForgetPassword = "Forget Password?";
   static String tAreadyHaveAnAccount = "Already have an account?";
   static String tEmail = "Email";
+  static String tRole = "Role";
   static String tPassword = "Password";
   static String tNext = "Next";
   static String tOr = "OR";

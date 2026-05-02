@@ -1,4 +1,4 @@
-import 'package:esc/src/common_widgets/form/form_header_widget.dart';
+import 'package:esc/src/common_widgets_log/form/form_header_widget.dart';
 import 'package:esc/src/features/authentication/screens/signup/Widgets/signup_form_widget.dart';
 import 'package:esc/src/utils/constants/image_string.dart';
 import 'package:esc/src/utils/constants/sizes.dart';

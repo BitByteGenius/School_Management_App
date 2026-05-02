@@ -1,6 +1,6 @@
-import 'package:esc/src/common_widgets/appbar/fade_in_animation/animation_design.dart';
-import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_controller.dart';
-import 'package:esc/src/common_widgets/appbar/fade_in_animation/fade_in_animation_model.dart';
+import 'package:esc/src/common_widgets_log/appbar/fade_in_animation/animation_design.dart';
+import 'package:esc/src/common_widgets_log/appbar/fade_in_animation/fade_in_animation_controller.dart';
+import 'package:esc/src/common_widgets_log/appbar/fade_in_animation/fade_in_animation_model.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
 import 'package:esc/src/features/authentication/screens/signup/signup_screen.dart';
 import 'package:esc/src/utils/constants/colors.dart';

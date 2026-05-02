@@ -25,7 +25,7 @@ class LoginScreen extends StatelessWidget {
 
               //-----Section 2-----
 
-              const LoginForm(),
+               LoginForm(),
               SizedBox(height: TSizes.spaceBtwItems,),
 
               //-----Section 3-----

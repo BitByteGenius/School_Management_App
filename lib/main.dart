@@ -1,8 +1,11 @@
-import 'package:esc/src/features/authentication/screens/splash_screen/splash_screen.dart';
+import 'package:esc/src/dashboard_core/admin/controller/admin_pages_controller.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_navigation/get_navigation.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(const MyApp());
 }
 
@@ -19,7 +22,9 @@ class MyApp extends StatelessWidget {
       transitionDuration: const Duration(milliseconds: 500),
       darkTheme: ThemeData(brightness: Brightness.dark),
       themeMode: ThemeMode.system,
-      home: SplashScreen(),
+      home: AdminNavigationScreen(),
+       //initialRoute: '/splash',
+      //getPages: AppPages.routes,
     );
   }
 }
