@@ -1,11 +1,13 @@
+import 'package:esc/src/dashboard_core/admin/models/class_modals.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ClassController extends GetxController {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  var classes = <Map<String, dynamic>>[].obs;
+  var classes = <ClassModel>[].obs;
 
+  
   @override
   void onInit() {
     fetchClasses();
@@ -13,14 +15,10 @@ class ClassController extends GetxController {
   }
 
   void fetchClasses() {
-    _db.collection('classes').snapshots().listen((snapshot) {
-      classes.value = snapshot.docs.map((doc) {
-        return {
-          "id": doc.id,
-          "name": doc['name'],
-          "section": doc['section'],
-        };
-      }).toList();
-    });
-  }
+  _db.collection('classes').snapshots().listen((snapshot) {
+    classes.value = snapshot.docs.map((doc) {
+      return ClassModel.fromMap(doc.data(), doc.id);
+    }).toList();
+  });
+}
 }

@@ -1,5 +1,5 @@
 import 'package:esc/src/dashboard_core/admin/controller/admin_nav_controller.dart';
-import 'package:esc/src/dashboard_core/admin/screens/admin_attendence_screen.dart';
+import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_attendence_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_dashboard.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_directory_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_fees_screen.dart';
@@ -16,7 +16,7 @@ class AdminNavigationScreen extends StatelessWidget {
   final List<Widget> screens = [
     AdminDashboard(),
     const AdminDirectoryScreen(),
-    const AdminAttendenceScreen(),
+     TeacherAttendenceScreen(),
     const AdminFeesScreen(),
     AdminNoticeScreen(),
   ];

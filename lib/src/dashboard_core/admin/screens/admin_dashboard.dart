@@ -1,5 +1,7 @@
+import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
 import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
-import 'package:esc/src/dashboard_core/admin/screens/widget/student_management.dart';
+import 'package:esc/src/dashboard_core/admin/screens/student_management/student_management.dart';
+import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_management.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/common_widgets/stat_card.dart';
 import 'package:flutter/material.dart';
@@ -169,11 +171,18 @@ class AdminDashboard extends StatelessWidget {
               Colors.green,
               true,
               onTap: () {
-                Get.to(() => StudentManagementScreen(), transition: Transition.rightToLeft);
+                Get.to(() => StudentManagementScreen(),
+               transition: Transition.rightToLeft);
               },
             ),
               const SizedBox(width: 10),
-              actionChip(Icons.person_add_alt, "Add Teacher", Colors.grey, false),
+              actionChip(Icons.person_add_alt, "Add Teacher", Colors.grey, false,
+              onTap: () {
+                Get.to(() => TeacherManagementScreen(), 
+                  binding: TeacherBinding(),
+                transition: Transition.rightToLeft);
+              },
+              ),
               const SizedBox(width: 10),
               actionChip(Icons.campaign, "Send Notice", Colors.grey, false),
             ],
@@ -276,8 +285,5 @@ class AdminDashboard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  // ================= BOTTOM NAV =================
-  
+  }  
   }

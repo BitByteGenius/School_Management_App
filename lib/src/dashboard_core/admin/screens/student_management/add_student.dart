@@ -1,26 +1,39 @@
-import 'package:esc/src/dashboard_core/admin/controller/add_student_edit_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_edit_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../models/admin_student.model.dart';
 
-class AddEditStudentScreen extends StatelessWidget {
+class AddEditStudentScreen extends StatefulWidget {
   final StudentModel? student;
   final List<String> classes;
 
-  AddEditStudentScreen({
+  const AddEditStudentScreen({
     super.key,
     this.student,
     required this.classes,
   });
+
+  @override
+  State<AddEditStudentScreen> createState() =>
+      _AddEditStudentScreenState();
+}
+
+class _AddEditStudentScreenState
+    extends State<AddEditStudentScreen> {
   final controller = Get.put(AddEditStudentController());
-  final classController = Get.put(ClassController());  
-  
-   
+  final classController = Get.find<ClassController>();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.setStudent(widget.student); // ✅ correct place
+  }
+
   @override
   Widget build(BuildContext context) {
-    controller.setStudent(student);
+    final student = widget.student;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -33,12 +46,29 @@ class AddEditStudentScreen extends StatelessWidget {
         child: Column(
           children: [
 
-            ///  Avatar
-            CircleAvatar(
-              radius: 50,
-              backgroundColor: AppColors.primaryContainer,
-              child: Icon(Icons.person, size: 40, color: AppColors.primary),
-            ),
+            /// ✅ Avatar (FIXED)
+            Obx(() {
+              ImageProvider? image;
+
+              if (controller.imageFile.value != null) {
+                image = FileImage(controller.imageFile.value!);
+              } else if (student?.profileImage != null &&
+                  student!.profileImage!.isNotEmpty) {
+                image = NetworkImage(student.profileImage!);
+              }
+
+              return GestureDetector(
+                onTap: controller.pickImage,
+                child: CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: image,
+                  child: image == null
+                      ? const Icon(Icons.camera_alt, size: 30)
+                      : null,
+                ),
+              );
+            }),
 
             const SizedBox(height: 30),
 
@@ -57,23 +87,23 @@ class AddEditStudentScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Obx(() => DropdownButtonFormField(
-                    decoration: InputDecoration(
-                     prefixIcon: Icon(Icons.school),
-                     hintText: 'Class',
-                     ),
-                      value: controller.selectedClassId.value,
-                      items: classController.classes.map((c) {
-                     return DropdownMenuItem(
-                      value: c['id'],
-                      child: Text("${c['name']} - ${c['section']}"),
-                      );
-                      }).toList(),
-                       onChanged: (val) {
-                       controller.selectedClassId.value = val?.toString() ?? '';
-                      },
-                   ))
-                ),
+                  child:Obx(() => DropdownButtonFormField<String>(
+                     value: controller.selectedClassId.value,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.school),
+                      hintText: 'Class',
+                      ),
+                       items: classController.classes.map((c) {
+                      return DropdownMenuItem(
+                          value: c.id, // ✅ FIX
+                        child: Text("${c.name} - ${c.section}"), // ✅ FIX
+                           );
+                         }).toList(),
+                        onChanged: (val) {
+                        controller.selectedClassId.value = val;
+                        },
+                      )),       
+                    ),
 
                 const SizedBox(width: 10),
 
@@ -128,8 +158,10 @@ class AddEditStudentScreen extends StatelessWidget {
                           prefixIcon: Icon(Icons.people),
                         ),
                         items: ["Male", "Female", "Other"]
-                            .map((g) =>
-                                DropdownMenuItem(value: g, child: Text(g)))
+                            .map((g) => DropdownMenuItem(
+                                  value: g,
+                                  child: Text(g),
+                                ))
                             .toList(),
                         onChanged: (val) =>
                             controller.selectedGender.value = val!,
@@ -184,7 +216,8 @@ class AddEditStudentScreen extends StatelessWidget {
                       backgroundColor: AppColors.primary,
                     ),
                     child: controller.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
+                        ? const CircularProgressIndicator(
+                            color: Colors.white)
                         : Text(
                             student == null
                                 ? "Add Student"

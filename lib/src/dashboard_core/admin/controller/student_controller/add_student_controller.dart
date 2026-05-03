@@ -2,6 +2,7 @@ import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
 import 'package:esc/src/dashboard_core/admin/service/add_student_service.dart';
 import 'package:get/get.dart';
 
+
 class StudentController extends GetxController {
   final AddStudentService _service = AddStudentService();
 
@@ -17,6 +18,8 @@ class StudentController extends GetxController {
     fetchStudents();
     super.onInit();
   }
+
+
 
   // 🔥 REALTIME FETCH
   void fetchStudents() {

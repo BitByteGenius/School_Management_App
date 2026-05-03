@@ -1,4 +1,4 @@
-import 'package:esc/src/dashboard_core/admin/controller/add_student_edit_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_edit_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
 import 'package:flutter/material.dart';
@@ -35,20 +35,19 @@ class EditStudentScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             /// CLASS
-            Obx(() => DropdownButtonFormField(
-              value: controller.selectedClassId.value,
-              items: classController.classes.map((c) {
-                return DropdownMenuItem(
-                  value: c['id'],
-                  child: Text("${c['name'] ?? ''} - ${c['section'] ?? ''}"),
-                );
-              }).toList(),
-              onChanged: (val) {
-                controller.selectedClassId.value = val?.toString();
-              },
-              decoration: const InputDecoration(labelText: "Class"),
-            )),
-
+            Obx(() => DropdownButtonFormField<String>(
+                      value: controller.selectedClassId.value,
+                          items: classController.classes.map((c) {
+                         return DropdownMenuItem(
+                         value: c.id, // ✅ FIX
+                              child: Text("${c.name} - ${c.section}"), // ✅ FIX
+                    );
+                          }).toList(),
+                          onChanged: (val) {
+                    controller.selectedClassId.value = val;
+                      },
+                        decoration: const InputDecoration(labelText: "Class"),
+                  )),
             const SizedBox(height: 12),
 
             /// ROLL

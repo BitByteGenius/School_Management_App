@@ -64,9 +64,15 @@ class DashboardController extends GetxController {
   /// ✅ Realtime student count
   _db.collection('students').snapshots().listen((snapshot) {
     stats['totalStudents'] = snapshot.docs.length;
-
-    stats.refresh(); 
+    stats.refresh();
   });
+
+  /// ✅ NEW: Realtime teacher count
+  _db.collection('teachers').snapshots().listen((snapshot) {
+  //print("👨‍🏫 Dashboard Teacher Count: ${snapshot.docs.length}");
+  stats['totalTeachers'] = snapshot.docs.length;
+  stats.refresh();
+ });
 
   /// Activities (same)
   _db

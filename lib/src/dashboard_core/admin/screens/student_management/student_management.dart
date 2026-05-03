@@ -1,8 +1,8 @@
-import 'package:esc/src/dashboard_core/admin/controller/add_student_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
-import 'package:esc/src/dashboard_core/admin/screens/widget/add_student.dart';
-import 'package:esc/src/dashboard_core/admin/screens/widget/sub_widget/student_profile.dart';
+import 'package:esc/src/dashboard_core/admin/screens/student_management/add_student.dart';
+import 'package:esc/src/dashboard_core/admin/screens/student_management/widget/student_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

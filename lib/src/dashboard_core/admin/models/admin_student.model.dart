@@ -13,7 +13,7 @@ class StudentModel {
   String? guardianName;
   String? guardianPhone;
   String? addressStreet;
-
+  final String? profileImage;
   bool isActive;
 
   StudentModel({
@@ -28,6 +28,7 @@ class StudentModel {
     this.guardianPhone,
     this.addressStreet,
     this.isActive = true,
+    this.profileImage,
   });
 
   // ✅ FROM FIRESTORE
@@ -48,7 +49,7 @@ class StudentModel {
       guardianName: data['guardianName'],
       guardianPhone: data['guardianPhone'],
       addressStreet: data['address'],
-
+      profileImage: data['profileImage'],
       isActive: data['isActive'] ?? true,
     );
   }
@@ -69,7 +70,7 @@ class StudentModel {
       'guardianName': guardianName,
       'guardianPhone': guardianPhone,
       'address': addressStreet,
-
+      'profileImage': profileImage,
       'isActive': isActive,
       'created_at': FieldValue.serverTimestamp(),
     };
