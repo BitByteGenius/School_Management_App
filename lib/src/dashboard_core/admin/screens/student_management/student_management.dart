@@ -142,7 +142,7 @@ class _StudentManagementScreenState extends State<StudentManagementScreen> {
         ),
 
         subtitle: Text(
-          "Class ${student.displayClass} • Roll: ${student.rollNumber}",
+          "${student.displayClass} • Roll: ${student.rollNumber}",
         ),
 
         trailing: PopupMenuButton(

@@ -1,9 +1,11 @@
 import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
 import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
+import 'package:esc/src/dashboard_core/admin/screens/notice_screen/send_notice_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/student_management.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_management.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/common_widgets/stat_card.dart';
+import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -102,7 +104,9 @@ class AdminDashboard extends StatelessWidget {
         ),
         IconButton(
           icon: const Icon(Icons.settings),
-          onPressed: () {},
+          onPressed: () {
+            Get.to(() => LoginScreen());
+          },
         ),
       ],
     );
@@ -146,10 +150,26 @@ class AdminDashboard extends StatelessWidget {
       mainAxisSpacing: 16,
       childAspectRatio: 1.2,
       children: [
-        StatCard(title:'Students',value: stats['totalStudents'].toString(),icon: Icons.people, iconColor: AppColors.primary),
-        StatCard(title:'Teachers',value: stats['totalTeachers'].toString(),icon: Icons.badge_rounded, iconColor: AppColors.secondary),
-        StatCard(title:'Collected Fees',value: stats['collectedFees'].toString(),icon: Icons.account_balance_wallet_outlined, iconColor: AppColors.success),
-        StatCard(title:'Pending Task',value: stats['pendingTask'].toString(),icon: Icons.pending_actions_rounded, iconColor: AppColors.error),
+        StatCard(
+            title: 'Students',
+            value: stats['totalStudents'].toString(),
+            icon: Icons.people,
+            iconColor: AppColors.primary),
+        StatCard(
+            title: 'Teachers',
+            value: stats['totalTeachers'].toString(),
+            icon: Icons.badge_rounded,
+            iconColor: AppColors.secondary),
+        StatCard(
+            title: 'Collected Fees',
+            value: stats['collectedFees'].toString(),
+            icon: Icons.account_balance_wallet_outlined,
+            iconColor: AppColors.success),
+        StatCard(
+            title: 'Pending Task',
+            value: stats['pendingTask'].toString(),
+            icon: Icons.pending_actions_rounded,
+            iconColor: AppColors.error),
       ],
     );
   }
@@ -159,32 +179,46 @@ class AdminDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Quick Actions", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text("Quick Actions",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 14),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               actionChip(
-              Icons.person_add,
-              "Add Student",
-              Colors.green,
-              true,
-              onTap: () {
-                Get.to(() => StudentManagementScreen(),
-               transition: Transition.rightToLeft);
-              },
-            ),
-              const SizedBox(width: 10),
-              actionChip(Icons.person_add_alt, "Add Teacher", Colors.grey, false,
-              onTap: () {
-                Get.to(() => TeacherManagementScreen(), 
-                  binding: TeacherBinding(),
-                transition: Transition.rightToLeft);
-              },
+                Icons.person_add,
+                "Add Student",
+                Colors.green,
+                true,
+                onTap: () {
+                  Get.to(() => StudentManagementScreen(),
+                      transition: Transition.rightToLeft);
+                },
               ),
               const SizedBox(width: 10),
-              actionChip(Icons.campaign, "Send Notice", Colors.grey, false),
+              actionChip(
+                Icons.person_add_alt,
+                "Add Teacher",
+                Colors.grey,
+                false,
+                onTap: () {
+                  Get.to(() => TeacherManagementScreen(),
+                      binding: TeacherBinding(),
+                      transition: Transition.rightToLeft);
+                },
+              ),
+              const SizedBox(width: 10),
+              actionChip(
+                Icons.campaign,
+                "Send Notice",
+                Colors.grey,
+                false,
+                onTap: () {
+                  Get.to(() => SendNoticeScreen(),
+                      transition: Transition.rightToLeft);
+                },
+              ),
             ],
           ),
         )
@@ -193,18 +227,20 @@ class AdminDashboard extends StatelessWidget {
   }
 
   Widget actionChip(
-    IconData icon, 
-    String label, 
-    Color color, 
-    bool active,  
-    {VoidCallback? onTap,}
-     ) {
-     return GestureDetector(
+    IconData icon,
+    String label,
+    Color color,
+    bool active, {
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
       onTap: onTap,
-       child: Container(
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: active ? color.withOpacity(0.2) : AppColors.surfaceContainerLowest,
+          color: active
+              ? color.withOpacity(0.2)
+              : AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(30),
         ),
         child: Row(
@@ -218,8 +254,8 @@ class AdminDashboard extends StatelessWidget {
                 )),
           ],
         ),
-           ),
-     );
+      ),
+    );
   }
 
   // ================= RECENT ACTIVITY =================
@@ -234,12 +270,12 @@ class AdminDashboard extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: const [
-            Text("Recent Activity", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text("Recent Activity",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             Text("VIEW ALL", style: TextStyle(color: Colors.blue)),
           ],
         ),
         const SizedBox(height: 12),
-
         ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -276,7 +312,8 @@ class AdminDashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(desc, style: TextStyle(color: AppColors.onSurfaceVariant)),
               ],
@@ -285,5 +322,5 @@ class AdminDashboard extends StatelessWidget {
         ],
       ),
     );
-  }  
   }
+}

@@ -2,7 +2,7 @@ import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/student/controller/student_navigation_controller.dart';
 import 'package:esc/src/dashboard_core/student/screens/attendence_view.dart';
 import 'package:esc/src/dashboard_core/student/screens/fees_screen.dart';
-import 'package:esc/src/dashboard_core/student/screens/notice_screen.dart';
+import 'package:esc/src/dashboard_core/admin/screens/notice_screen/notice_screen.dart';
 import 'package:esc/src/dashboard_core/student/screens/student_dashboard.dart';
 import 'package:esc/src/dashboard_core/student/screens/student_shell.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +14,9 @@ class StudentDashboardScreen extends StatelessWidget {
   final navController = Get.put(NavigationController ());
 
   final List<Widget> screens = [
-   const StudentDashboard(),
+    StudentDashboard(),
     const StudentShell(),
-    const AttendenceView(),
+     AttendenceView(),
     const FeesScreen(),
      NoticeScreen(),
   ];
@@ -41,7 +41,7 @@ class StudentDashboardScreen extends StatelessWidget {
           type: BottomNavigationBarType.fixed,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: "Dashboard"),
-            BottomNavigationBarItem(icon: Icon(Icons.people), label: "Directory"),
+            BottomNavigationBarItem(icon: Icon(Icons.bus_alert), label: "Travel"),
             BottomNavigationBarItem(icon: Icon(Icons.check), label: "Attendance"),
             BottomNavigationBarItem(icon: Icon(Icons.money), label: "Fees"),
             BottomNavigationBarItem(icon: Icon(Icons.notifications), label: "Notice"),

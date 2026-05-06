@@ -68,7 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                     children: [
                       Expanded(
                           child: OutlinedButton(
-                              onPressed: () => Get.to(const LoginScreen()),
+                              onPressed: () => Get.to( LoginScreen()),
                               child: Text(TText.tLogin.toUpperCase())
                               )
                               ),
@@ -77,7 +77,7 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: ElevatedButton(
-                            onPressed: () => Get.to(const SignupScreen()), child: Text(TText.tSignUp.toUpperCase())),
+                            onPressed: () => Get.to( SignupScreen()), child: Text(TText.tSignUp.toUpperCase())),
                       ),
                     ],
                   ),

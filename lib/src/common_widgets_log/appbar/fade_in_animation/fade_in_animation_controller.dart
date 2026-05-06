@@ -1,4 +1,4 @@
-import 'package:esc/src/features/authentication/screens/welcome_screen/welcome_screen.dart';
+import 'package:esc/src/features/authentication/screens/role_selection_screen.dart';
 import 'package:get/get.dart';
 
 class FadeInAnimationController extends GetxController {
@@ -11,7 +11,7 @@ class FadeInAnimationController extends GetxController {
     await Future.delayed(const Duration(seconds: 3));
     animate.value = false;
     await Future.delayed(const Duration(milliseconds: 2000));
-    Get.off(() => const WelcomeScreen());
+    Get.off(() =>  RoleSelectionScreen()); //WelcomeScreen());
     //Navigator.pushReplacement(context,MaterialPageRoute(builder: (context) => const Scaffold(body: Center(child: Text("Welcome Screen")),),),);
   }
 
