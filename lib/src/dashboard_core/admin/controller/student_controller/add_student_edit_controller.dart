@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_fee_setup_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/class_modals.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get/get.dart';
@@ -178,105 +179,153 @@ class AddEditStudentController extends GetxController {
 
   // ================= UPLOAD =================
   Future<String?> uploadImage(String studentId) async {
-  try {
-    if (imageFile.value == null) {
-      print("❌ No image selected");
+    try {
+      if (imageFile.value == null) {
+        print("❌ No image selected");
+        return null;
+      }
+
+      final file = imageFile.value!;
+
+      print("📁 File path: ${file.path}");
+
+      final ref = FirebaseStorage.instance
+          .ref()
+          .child('student_profiles/$studentId.jpg');
+
+      print("📤 Uploading to: student_profiles/$studentId.jpg");
+
+      // ✅ Upload file (NO compression for testing)
+      UploadTask uploadTask = ref.putFile(file);
+
+      // ✅ Wait until upload completes
+      TaskSnapshot snapshot = await uploadTask;
+
+      if (snapshot.state == TaskState.success) {
+        final downloadUrl = await ref.getDownloadURL();
+        print("✅ Upload success: $downloadUrl");
+        return downloadUrl;
+      } else {
+        print("❌ Upload failed");
+        return null;
+      }
+    } catch (e) {
+      print("❌ Upload Error: $e");
       return null;
     }
-
-    final file = imageFile.value!;
-
-    print("📁 File path: ${file.path}");
-
-    final ref = FirebaseStorage.instance
-        .ref()
-        .child('student_profiles/$studentId.jpg');
-
-    print("📤 Uploading to: student_profiles/$studentId.jpg");
-
-    // ✅ Upload file (NO compression for testing)
-    UploadTask uploadTask = ref.putFile(file);
-
-    // ✅ Wait until upload completes
-    TaskSnapshot snapshot = await uploadTask;
-
-    if (snapshot.state == TaskState.success) {
-      final downloadUrl = await ref.getDownloadURL();
-      print("✅ Upload success: $downloadUrl");
-      return downloadUrl;
-    } else {
-      print("❌ Upload failed");
-      return null;
-    }
-  } catch (e) {
-    print("❌ Upload Error: $e");
-    return null;
   }
- }
 
   // ================= SAVE =================
   Future<void> saveStudent(StudentModel? oldStudent) async {
-  try {
-    isLoading.value = true;
-
-    final docRef = oldStudent == null
-        ? _db.collection("students").doc()
-        : _db.collection("students").doc(oldStudent.id);
-
-    String? imageUrl;
-
-    if (imageFile.value != null) {
-      imageUrl = await uploadImage(docRef.id);
-    }
-
-    // ✅ FIXED: Use ONLY ClassModel
-    ClassModel? selectedClass;
-
     try {
-      selectedClass = classController.classes.firstWhere(
-        (c) => c.id == selectedClassId.value,
+      isLoading.value = true;
+
+      /// ================= FEE CONTROLLER =================
+      final feeController = Get.find<StudentFeeSetupController>();
+
+      /// ================= DOC REF =================
+      final docRef = oldStudent == null
+          ? _db.collection("students").doc()
+          : _db.collection("students").doc(oldStudent.id);
+
+      /// ================= IMAGE =================
+      String? imageUrl;
+
+      if (imageFile.value != null) {
+        imageUrl = await uploadImage(docRef.id);
+      }
+
+      /// ================= CLASS =================
+      ClassModel? selectedClass;
+
+      try {
+        selectedClass = classController.classes.firstWhere(
+          (c) => c.id == selectedClassId.value,
+        );
+      } catch (e) {
+        selectedClass = null;
+      }
+
+      /// ================= STUDENT DATA =================
+      final student = {
+        /// BASIC INFO
+        "class": selectedClass != null
+            ? "${selectedClass.name}-${selectedClass.section}"
+            : "",
+
+        "fullName": fullNameCtrl.text.trim(),
+
+        "classId": selectedClassId.value,
+
+        "rollNumber": rollNumberCtrl.text.trim(),
+
+        "dateOfBirth":
+            dobCtrl.text.isEmpty ? null : DateTime.parse(dobCtrl.text),
+
+        "gender": selectedGender.value,
+
+        "guardianName": guardianNameCtrl.text.trim(),
+
+        "guardianPhone": guardianPhoneCtrl.text.trim(),
+
+        "address": addressCtrl.text.trim(),
+
+        "profileImage": imageUrl ?? oldStudent?.profileImage,
+
+        "created_at": FieldValue.serverTimestamp(),
+
+        "isActive": true,
+
+        /// ================= FEES =================
+
+        /// TOTAL FINAL FEE
+        "totalFee": feeController.finalFee.value,
+
+        /// DISCOUNT
+        "discount": double.tryParse(
+              feeController.discountCtrl.text,
+            ) ??
+            0,
+
+        /// TRANSPORT
+        "transportFee": double.tryParse(
+              feeController.transportCtrl.text,
+            ) ??
+            0,
+
+        /// OVERDUE
+        "hasOverdue": false,
+
+        /// INSTALLMENTS
+        "installments":
+            feeController.generateInstallments().map((e) => e.toMap()).toList(),
+      };
+
+      /// ================= SAVE =================
+      if (oldStudent == null) {
+        await docRef.set(student);
+      } else {
+        await docRef.update(student);
+      }
+
+      /// ================= SUCCESS =================
+      Get.back();
+
+      Get.snackbar(
+        "Success",
+        oldStudent == null
+            ? "Student Added Successfully"
+            : "Student Updated Successfully",
       );
     } catch (e) {
-      selectedClass = null;
+      /// ================= ERROR =================
+      Get.snackbar(
+        "Error",
+        e.toString(),
+      );
+    } finally {
+      /// ================= LOADING FALSE =================
+      isLoading.value = false;
     }
-
-    final student = {
-      "class": selectedClass != null
-          ? "${selectedClass.name}-${selectedClass.section}"
-          : "",
-
-      "fullName": fullNameCtrl.text.trim(),
-      "classId": selectedClassId.value,
-      "rollNumber": rollNumberCtrl.text.trim(),
-
-      "dateOfBirth": dobCtrl.text.isEmpty
-          ? null
-          : DateTime.parse(dobCtrl.text),
-
-      "gender": selectedGender.value,
-      "guardianName": guardianNameCtrl.text,
-      "guardianPhone": guardianPhoneCtrl.text,
-      "address": addressCtrl.text,
-
-      "profileImage": imageUrl ?? oldStudent?.profileImage,
-      "created_at": FieldValue.serverTimestamp(),
-    };
-
-    if (oldStudent == null) {
-      await docRef.set(student);
-    } else {
-      await docRef.update(student);
-    }
-
-    Get.back();
-    Get.snackbar(
-      "Success",
-      oldStudent == null ? "Student Added" : "Updated",
-    );
-  } catch (e) {
-    Get.snackbar("Error", e.toString());
-  } finally {
-    isLoading.value = false;
   }
-}
 }

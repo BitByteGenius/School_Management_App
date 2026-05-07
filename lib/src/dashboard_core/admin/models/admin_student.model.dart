@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/admin/models/student_fee_installment_model.dart';
 
 class StudentModel {
   String? id;
@@ -12,8 +13,19 @@ class StudentModel {
   String? guardianName;
   String? guardianPhone;
   String? addressStreet;
+
   final String? profileImage;
+
   bool isActive;
+
+  /// ===== FEES =====
+  List<FeeInstallmentModel> installments;
+
+  double totalFee;
+  double discount;
+  double transportFee;
+
+  bool hasOverdue;
 
   StudentModel({
     this.id,
@@ -25,22 +37,32 @@ class StudentModel {
     this.guardianName,
     this.guardianPhone,
     this.addressStreet,
-    this.isActive = true,
     this.profileImage,
+    this.isActive = true,
+
+    /// Fees
+    this.installments = const [],
+    this.totalFee = 0,
+    this.discount = 0,
+    this.transportFee = 0,
+    this.hasOverdue = false,
   });
 
-  /// ✅ SIMPLE DISPLAY (for now)
+  /// ================= DISPLAY CLASS =================
   String get displayClass {
     return classId ?? "No Class";
   }
 
-  /// ✅ FROM FIRESTORE
-  factory StudentModel.fromMap(String id, Map<String, dynamic> data) {
+  /// ================= FROM FIREBASE =================
+  factory StudentModel.fromMap(
+    String id,
+    Map<String, dynamic> data,
+  ) {
     return StudentModel(
       id: id,
+
       fullName: data['fullName'] ?? '',
 
-      // 🔥 FIXED
       rollNumber: data['rollNo'],
 
       classId: data['classId'],
@@ -50,20 +72,44 @@ class StudentModel {
           : null,
 
       gender: data['gender'],
+
       guardianName: data['guardianName'],
+
       guardianPhone: data['guardianPhone'],
+
       addressStreet: data['address'],
+
       profileImage: data['profileImage'],
+
       isActive: data['isActive'] ?? true,
+
+      /// ===== FEES =====
+      totalFee:
+          (data['totalFee'] ?? 0).toDouble(),
+
+      discount:
+          (data['discount'] ?? 0).toDouble(),
+
+      transportFee:
+          (data['transportFee'] ?? 0).toDouble(),
+
+      hasOverdue:
+          data['hasOverdue'] ?? false,
+
+      installments:
+          (data['installments'] as List? ?? [])
+              .map(
+                (e) => FeeInstallmentModel.fromMap(e),
+              )
+              .toList(),
     );
   }
 
-  /// ✅ TO FIRESTORE
+  /// ================= TO FIREBASE =================
   Map<String, dynamic> toMap() {
     return {
       'fullName': fullName,
 
-      // 🔥 FIXED
       'rollNo': rollNumber,
 
       'classId': classId,
@@ -73,12 +119,33 @@ class StudentModel {
           : null,
 
       'gender': gender,
+
       'guardianName': guardianName,
+
       'guardianPhone': guardianPhone,
+
       'address': addressStreet,
+
       'profileImage': profileImage,
+
       'isActive': isActive,
-      'created_at': FieldValue.serverTimestamp(),
+
+      'created_at':
+          FieldValue.serverTimestamp(),
+
+      /// ===== FEES =====
+      "totalFee": totalFee,
+
+      "discount": discount,
+
+      "transportFee": transportFee,
+
+      "hasOverdue": hasOverdue,
+
+      "installments":
+          installments
+              .map((e) => e.toMap())
+              .toList(),
     };
   }
 }

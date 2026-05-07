@@ -1,4 +1,5 @@
 import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
+import 'package:esc/src/dashboard_core/admin/screens/class_promotion_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/notice_screen/send_notice_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/student_management.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_management.dart';
@@ -40,13 +41,13 @@ class AdminDashboard extends StatelessWidget {
   return StatsGrid(
     items: [
       StatTile(
-        title: "Students",
+        title: "Total Students",
         value: controller.stats['totalStudents'].toString(),
         icon: Icons.people,
         color: Colors.blue,
       ),
       StatTile(
-        title: "Teachers",
+        title: "Total Teachers",
         value: controller.stats['totalTeachers'].toString(),
         icon: Icons.badge,
         color: Colors.purple,
@@ -94,11 +95,11 @@ class AdminDashboard extends StatelessWidget {
                          Get.to(() => SendNoticeScreen());
                          },),
                          StatTile(
-                        title: 'Complaints',
-                         icon:Icons.report_problem, 
+                        title: 'Class Promotion',
+                         icon:Icons.upgrade, 
                          color: Colors.purple,
                          onTap: () {
-                         
+                         Get.to(()=> ClassPromotionScreen());
                          },),
                          ]),     
 

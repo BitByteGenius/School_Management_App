@@ -1,4 +1,4 @@
-import 'package:esc/src/dashboard_core/admin/controller/admin_pages_controller.dart';
+import 'package:esc/src/dashboard_core/admin/screens/admin_nav_pages.dart';
 import 'package:esc/src/dashboard_core/student/controller/student_nav_controller.dart';
 import 'package:esc/src/dashboard_core/teachers/teacher_dashboard_navigation.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';

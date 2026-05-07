@@ -1,7 +1,8 @@
 import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
+import 'package:esc/src/dashboard_core/common_widgets/assigned_class_chip.dart';
+import 'package:esc/src/dashboard_core/common_widgets/teacher_schedule_card.dart';
 import 'package:flutter/material.dart';
-
 import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
 import 'package:get/get.dart';
 
@@ -17,42 +18,40 @@ class TeacherProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final subjectController = Get.find<SubjectController>();
-    Obx(() {
-      final subjectName = subjectController.subjects
-          .firstWhere(
-            (s) => s.id == teacher.subjectId,
-            orElse: () => SubjectModel(id: '', name: 'No Subject'),
-          )
-          .name;
-
-      return Text(subjectName);
-    });
 
     return Scaffold(
-        backgroundColor: const Color(0xffF4F7FC),
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: Colors.white,
-          centerTitle: true,
-          title: const Text(
-            "Teacher Profile",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+      backgroundColor: const Color(0xffF4F7FC),
+
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.white,
+        centerTitle: true,
+
+        title: const Text(
+          "Teacher Profile",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 800,
-              ),
-              child: Column(children: [
+      ),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 850,
+            ),
+
+            child: Column(
+              children: [
+
                 /// ================= HEADER =================
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
+
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
@@ -60,7 +59,9 @@ class TeacherProfileScreen extends StatelessWidget {
                         Color(0xff2A5298),
                       ],
                     ),
+
                     borderRadius: BorderRadius.circular(28),
+
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.1),
@@ -69,105 +70,151 @@ class TeacherProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+
                   child: Column(
                     children: [
+
                       /// PROFILE IMAGE
                       CircleAvatar(
-                        radius: size.width < 500 ? 45 : 55,
+                        radius: size.width < 500 ? 45 : 58,
                         backgroundColor: Colors.white,
-                        backgroundImage: teacher.profileImage != null &&
-                                teacher.profileImage!.isNotEmpty
-                            ? NetworkImage(
-                                teacher.profileImage!,
-                              )
-                            : null,
-                        child: teacher.profileImage == null ||
-                                teacher.profileImage!.isEmpty
-                            ? Text(
-                                teacher.fullName[0].toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              )
-                            : null,
+
+                        backgroundImage:
+                            teacher.profileImage != null &&
+                                    teacher.profileImage!.isNotEmpty
+                                ? NetworkImage(
+                                    teacher.profileImage!,
+                                  )
+                                : null,
+
+                        child:
+                            teacher.profileImage == null ||
+                                    teacher.profileImage!.isEmpty
+                                ? Text(
+                                    teacher.fullName.isNotEmpty
+                                        ? teacher.fullName[0].toUpperCase()
+                                        : "?",
+
+                                    style: const TextStyle(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )
+                                : null,
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
 
                       /// NAME
                       Text(
                         teacher.fullName,
                         textAlign: TextAlign.center,
+
                         style: TextStyle(
-                          fontSize: size.width < 500 ? 22 : 26,
+                          fontSize:
+                              size.width < 500 ? 22 : 28,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
 
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
 
                       /// SUBJECT
-                      Container(
-  padding: const EdgeInsets.symmetric(
-    horizontal: 14,
-    vertical: 6,
-  ),
-  decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.15),
-    borderRadius: BorderRadius.circular(30),
-  ),
-  child: Obx(() {
-    final subjectName = subjectController.subjects
-        .firstWhere(
-          (s) => s.id == teacher.subjectId,
-          orElse: () => SubjectModel(id: '', name: 'No Subject'),
-        )
-        .name;
+                      Obx(() {
+                        final subjectName = subjectController.subjects
+                            .firstWhere(
+                              (s) =>
+                                  s.id ==
+                                  teacher.subjectId,
 
-    return Text(
-      subjectName,
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-  }),
-),
+                              orElse: () =>
+                                  SubjectModel(
+                                id: '',
+                                name: 'No Subject',
+                              ),
+                            )
+                            .name;
 
-                      const SizedBox(height: 16),
+                        return Container(
+                          padding:
+                              const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+
+                          decoration: BoxDecoration(
+                            color:
+                                Colors.white.withOpacity(
+                              0.15,
+                            ),
+
+                            borderRadius:
+                                BorderRadius.circular(
+                              30,
+                            ),
+                          ),
+
+                          child: Text(
+                            subjectName,
+
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight:
+                                  FontWeight.w600,
+                            ),
+                          ),
+                        );
+                      }),
+
+                      const SizedBox(height: 18),
 
                       /// STATUS
                       Container(
-                        padding: const EdgeInsets.symmetric(
+                        padding:
+                            const EdgeInsets.symmetric(
                           horizontal: 14,
-                          vertical: 6,
+                          vertical: 8,
                         ),
+
                         decoration: BoxDecoration(
                           color: teacher.isActive
-                              ? Colors.green.withOpacity(0.2)
-                              : Colors.red.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
+                              ? Colors.green
+                                  .withOpacity(0.2)
+                              : Colors.red
+                                  .withOpacity(0.2),
+
+                          borderRadius:
+                              BorderRadius.circular(
+                            20,
+                          ),
                         ),
+
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisSize:
+                              MainAxisSize.min,
+
                           children: [
                             Icon(
                               Icons.circle,
                               size: 10,
+
                               color: teacher.isActive
                                   ? Colors.greenAccent
                                   : Colors.redAccent,
                             ),
+
                             const SizedBox(width: 8),
+
                             Text(
                               teacher.isActive
                                   ? "Active Teacher"
                                   : "Inactive Teacher",
+
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                                fontWeight:
+                                    FontWeight.w600,
                               ),
                             ),
                           ],
@@ -179,18 +226,22 @@ class TeacherProfileScreen extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                /// ================= INFO SECTION =================
+                /// ================= PERSONAL INFO =================
                 _sectionCard(
                   title: "Personal Information",
                   icon: Icons.person,
+
                   child: Column(
                     children: [
+
                       _infoTile(
                         Icons.phone,
                         "Phone",
                         teacher.phone,
                       ),
+
                       const Divider(),
+
                       _infoTile(
                         Icons.email,
                         "Email",
@@ -204,62 +255,82 @@ class TeacherProfileScreen extends StatelessWidget {
 
                 /// ================= ASSIGNED CLASSES =================
                 _sectionCard(
-                  title: "Assigned Classes",
-                  icon: Icons.class_,
-                  child: teacher.assignedClasses.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 10,
-                          ),
-                          child: Text(
-                            "No assigned classes",
-                            style: TextStyle(
-                              color: Colors.grey,
-                            ),
-                          ),
-                        )
-                      : Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: teacher.assignedClasses.map((c) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.blue.shade50,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: Colors.blue.shade100,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.school,
-                                    size: 18,
-                                    color: Colors.blue.shade700,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    c,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.blue.shade900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                ),
-              ]),
+  title: "Assigned Classes",
+  icon: Icons.class_,
+
+  child: teacher.assignedClasses.isEmpty
+
+      ? const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+
+          child: Text(
+            "No assigned classes",
+
+            style: TextStyle(
+              color: Colors.grey,
             ),
           ),
-        ));
+        )
+
+      : Wrap(
+          spacing: 10,
+          runSpacing: 10,
+
+          children: teacher.assignedClasses.map((c) {
+
+            return AssignedClassChip(
+              className: c,
+            );
+
+          }).toList(),
+        ),
+),
+
+                const SizedBox(height: 20),
+
+                /// ================= SCHEDULES =================
+_sectionCard(
+  title: "Class Schedule",
+  icon: Icons.calendar_month,
+
+  child: teacher.schedules.isEmpty
+      ? const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            "No schedule assigned",
+            style: TextStyle(color: Colors.grey),
+          ),
+        )
+
+      : Column(
+          children: teacher.schedules.map((schedule) {
+
+            final subjectName = subjectController.subjects
+                .firstWhere(
+                  (s) => s.id == schedule.subjectId,
+                  orElse: () => SubjectModel(
+                    id: '',
+                    name: 'Unknown Subject',
+                  ),
+                )
+                .name;
+
+            return TeacherScheduleCard(
+              className: schedule.className,
+              subjectName: subjectName,
+              period: schedule.period,
+              day: schedule.day,
+            );
+
+          }).toList(),
+        ),
+            ),     
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// ================= INFO TILE =================
@@ -272,34 +343,49 @@ class TeacherProfileScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(
         vertical: 8,
       ),
+
       child: Row(
         children: [
+
           Container(
             padding: const EdgeInsets.all(10),
+
             decoration: BoxDecoration(
               color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(12),
+
+              borderRadius:
+                  BorderRadius.circular(12),
             ),
+
             child: Icon(
               icon,
               color: Colors.blue.shade700,
             ),
           ),
+
           const SizedBox(width: 14),
+
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
               children: [
+
                 Text(
                   title,
+
                   style: const TextStyle(
                     fontSize: 13,
                     color: Colors.grey,
                   ),
                 ),
+
                 const SizedBox(height: 2),
+
                 Text(
                   value ?? "-",
+
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -322,25 +408,37 @@ class TeacherProfileScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
+
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+
+        borderRadius:
+            BorderRadius.circular(22),
+
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color:
+                Colors.black.withOpacity(0.04),
             blurRadius: 10,
           ),
         ],
       ),
+
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+
         children: [
+
           Row(
             children: [
               Icon(icon, color: Colors.blue),
+
               const SizedBox(width: 8),
+
               Text(
                 title,
+
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -348,7 +446,9 @@ class TeacherProfileScreen extends StatelessWidget {
               ),
             ],
           ),
+
           const SizedBox(height: 18),
+
           child,
         ],
       ),

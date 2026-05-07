@@ -15,6 +15,8 @@ class TeacherModel {
 
   bool isActive;
 
+  List<TeacherSchedule> schedules;
+
   TeacherModel({
     required this.id,
     required this.fullName,
@@ -25,58 +27,63 @@ class TeacherModel {
     this.assignedClasses = const [],
     this.profileImage,
     this.isActive = true,
+    this.schedules = const [],
   });
 
+  // ================= TO MAP =================
   Map<String, dynamic> toMap() {
     return {
       "fullName": fullName,
       "phone": phone,
       "email": email,
-
       "subjectId": subjectId,
       "subjectName": subjectName,
-
       "assignedClasses": assignedClasses,
       "profileImage": profileImage,
       "isActive": isActive,
+
+      "schedules": schedules.map((e) => e.toMap()).toList(),
 
       "createdAt": FieldValue.serverTimestamp(),
     };
   }
 
+  // ================= FROM MAP =================
   factory TeacherModel.fromMap(
-      Map<String, dynamic> map,
-      String docId,
-      ) {
+    Map<String, dynamic> map,
+    String docId,
+  ) {
     return TeacherModel(
       id: docId,
-
       fullName: map["fullName"] ?? "",
-
       phone: map["phone"],
       email: map["email"],
-
       subjectId: map["subjectId"],
       subjectName: map["subjectName"],
-
       profileImage: map["profileImage"],
-
-      assignedClasses:
-          List<String>.from(map["assignedClasses"] ?? []),
-
       isActive: map["isActive"] ?? true,
+
+      assignedClasses: List<String>.from(
+        map["assignedClasses"] ?? [],
+      ),
+
+      schedules: (map["schedules"] as List? ?? [])
+          .map((e) => TeacherSchedule.fromMap(
+                Map<String, dynamic>.from(e),
+              ))
+          .toList(),
     );
   }
 }
 
 class TeacherSchedule {
-  final String classId;
+  final String className;
   final String subjectId;
-  final int period;
+  final String period;
   final String day;
 
   TeacherSchedule({
-    required this.classId,
+    required this.className,
     required this.subjectId,
     required this.period,
     required this.day,
@@ -84,7 +91,7 @@ class TeacherSchedule {
 
   Map<String, dynamic> toMap() {
     return {
-      "classId": classId,
+      "className": className,
       "subjectId": subjectId,
       "period": period,
       "day": day,
@@ -93,10 +100,10 @@ class TeacherSchedule {
 
   factory TeacherSchedule.fromMap(Map<String, dynamic> map) {
     return TeacherSchedule(
-      classId: map['classId'] ?? '',
-      subjectId: map['subjectId'] ?? '',
-      period: map['period'] ?? 0,
-      day: map['day'] ?? '',
+      className: map["className"] ?? "",
+      subjectId: map["subjectId"] ?? "",
+      period: map["period"] ?? "",
+      day: map["day"] ?? "",
     );
   }
 }
