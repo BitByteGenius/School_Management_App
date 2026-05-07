@@ -1,10 +1,9 @@
-import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
 import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
 import 'package:esc/src/dashboard_core/admin/screens/notice_screen/send_notice_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/student_management.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_management.dart';
+import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
-import 'package:esc/src/dashboard_core/common_widgets/stat_card.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -30,15 +29,78 @@ class AdminDashboard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _greeting(),
-                    const SizedBox(height: 24),
+                    //const SizedBox(height: 18),
 
                     /// STATS
-                    Obx(() => _statsGrid()),
+                    Obx(() {
+  if (controller.isLoading.value) {
+    return const Center(child: CircularProgressIndicator());
+  }
 
-                    const SizedBox(height: 28),
+  return StatsGrid(
+    items: [
+      StatTile(
+        title: "Students",
+        value: controller.stats['totalStudents'].toString(),
+        icon: Icons.people,
+        color: Colors.blue,
+      ),
+      StatTile(
+        title: "Teachers",
+        value: controller.stats['totalTeachers'].toString(),
+        icon: Icons.badge,
+        color: Colors.purple,
+      ),
+      StatTile(
+        title: "Fees",
+        value: controller.stats['collectedFees'].toString(),
+        icon: Icons.account_balance_wallet,
+        color: Colors.green,
+      ),
+      StatTile(
+        title: "Tasks",
+        value: controller.stats['pendingTasks'].toString(),
+        icon: Icons.pending_actions,
+        color: Colors.red,
+      ),
+    ],
+  );
+}),
 
-                    /// QUICK ACTIONS
-                    quickActions(),
+                     const SizedBox(height: 28),
+                    Text("Quick Actions",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    
+                    StatsGrid(items: [
+                      StatTile(
+                        title: 'Students Profile',
+                         icon:Icons.people, 
+                         color: Colors.purple,
+                         onTap: () {
+                         Get.to(() => StudentManagementScreen());
+                         },),
+                         StatTile(
+                        title: 'Teachers Profile',
+                         icon:Icons.man, 
+                         color: Colors.purple,
+                         onTap: () {
+                         Get.to(() => TeacherManagementScreen());
+                         },),
+                         StatTile(
+                        title: 'Send Notice',
+                         icon:Icons.campaign, 
+                         color: Colors.purple,
+                         onTap: () {
+                         Get.to(() => SendNoticeScreen());
+                         },),
+                         StatTile(
+                        title: 'Complaints',
+                         icon:Icons.report_problem, 
+                         color: Colors.purple,
+                         onTap: () {
+                         
+                         },),
+                         ]),     
 
                     const SizedBox(height: 28),
 
@@ -81,7 +143,7 @@ class AdminDashboard extends StatelessWidget {
         ],
       ),
       actions: [
-        Stack(
+        /*Stack(
           children: [
             IconButton(
               icon: const Icon(Icons.notifications_none),
@@ -101,13 +163,34 @@ class AdminDashboard extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        ),*/
         IconButton(
-          icon: const Icon(Icons.settings),
-          onPressed: () {
-            Get.to(() => LoginScreen());
-          },
-        ),
+  icon: const Icon(Icons.logout),
+  onPressed: () {
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Logout"),
+        content: const Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back(); // close dialog
+            },
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(); // close dialog
+
+              Get.offAll(() => LoginScreen()); // logout properly
+            },
+            child: const Text("Logout"),
+          ),
+        ],
+      ),
+    );
+  },
+),
       ],
     );
   }
@@ -131,130 +214,6 @@ class AdminDashboard extends StatelessWidget {
           style: TextStyle(color: AppColors.onSurfaceVariant),
         ),
       ],
-    );
-  }
-
-  // ================= STATS GRID =================
-  Widget _statsGrid() {
-    if (controller.isLoading.value) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    final stats = controller.stats;
-
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 16,
-      mainAxisSpacing: 16,
-      childAspectRatio: 1.2,
-      children: [
-        StatCard(
-            title: 'Students',
-            value: stats['totalStudents'].toString(),
-            icon: Icons.people,
-            iconColor: AppColors.primary),
-        StatCard(
-            title: 'Teachers',
-            value: stats['totalTeachers'].toString(),
-            icon: Icons.badge_rounded,
-            iconColor: AppColors.secondary),
-        StatCard(
-            title: 'Collected Fees',
-            value: stats['collectedFees'].toString(),
-            icon: Icons.account_balance_wallet_outlined,
-            iconColor: AppColors.success),
-        StatCard(
-            title: 'Pending Task',
-            value: stats['pendingTask'].toString(),
-            icon: Icons.pending_actions_rounded,
-            iconColor: AppColors.error),
-      ],
-    );
-  }
-
-  // ================= QUICK ACTIONS =================
-  Widget quickActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("Quick Actions",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              actionChip(
-                Icons.person_add,
-                "Add Student",
-                Colors.green,
-                true,
-                onTap: () {
-                  Get.to(() => StudentManagementScreen(),
-                      transition: Transition.rightToLeft);
-                },
-              ),
-              const SizedBox(width: 10),
-              actionChip(
-                Icons.person_add_alt,
-                "Add Teacher",
-                Colors.grey,
-                false,
-                onTap: () {
-                  Get.to(() => TeacherManagementScreen(),
-                      binding: TeacherBinding(),
-                      transition: Transition.rightToLeft);
-                },
-              ),
-              const SizedBox(width: 10),
-              actionChip(
-                Icons.campaign,
-                "Send Notice",
-                Colors.grey,
-                false,
-                onTap: () {
-                  Get.to(() => SendNoticeScreen(),
-                      transition: Transition.rightToLeft);
-                },
-              ),
-            ],
-          ),
-        )
-      ],
-    );
-  }
-
-  Widget actionChip(
-    IconData icon,
-    String label,
-    Color color,
-    bool active, {
-    VoidCallback? onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        decoration: BoxDecoration(
-          color: active
-              ? color.withOpacity(0.2)
-              : AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: active ? color : Colors.black54),
-            const SizedBox(width: 6),
-            Text(label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: active ? color : Colors.black87,
-                )),
-          ],
-        ),
-      ),
     );
   }
 

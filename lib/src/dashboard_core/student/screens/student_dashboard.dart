@@ -70,11 +70,32 @@ class StudentDashboard extends StatelessWidget {
               ),
               actions: [
                 IconButton(
-                  onPressed: () {
-                    Get.to(() => LoginScreen());
-                  }, // =>context.read<AuthProvider>().logout(),
-                  icon: const Icon(Icons.logout, color: Colors.white),
-                ),
+  icon: const Icon(Icons.logout),
+  onPressed: () {
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Logout"),
+        content: const Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back(); // close dialog
+            },
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(); // close dialog
+
+              Get.offAll(() => LoginScreen()); // logout properly
+            },
+            child: const Text("Logout"),
+          ),
+        ],
+      ),
+    );
+  },
+),
                 SizedBox(width: 8),
               ],
             ),

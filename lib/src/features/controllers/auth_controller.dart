@@ -11,14 +11,14 @@ class AuthController extends GetxController {
 
   var isLoading = false.obs;
 
+  // 🔥 OTP DATA
+  var verificationId = ''.obs;
+  var otpPhone = ''.obs;
+
   // 🔥 ROLE + CLASS
   var selectedRole = 'student'.obs;
   var selectedClass = RxnString();
   var classList = <String>[].obs;
-
-  // 🔥 OTP DATA
-  var verificationId = ''.obs;
-  var otpPhone = ''.obs;
 
   @override
   void onInit() {
@@ -58,6 +58,7 @@ class AuthController extends GetxController {
         "email": email,
         "role": role,
         "status": "pending",
+        "isApproved": false,
 
         // STUDENT DATA
         "classId": role == 'student' ? classId : null,
@@ -71,8 +72,7 @@ class AuthController extends GetxController {
       });
 
       Get.snackbar("Success", "Account created. Wait for approval");
-
-      Get.offAllNamed('/login'); // ✅ FIXED navigation
+      Get.offAllNamed('/login');
 
     } catch (e) {
       Get.snackbar("Error", e.toString());
@@ -82,7 +82,10 @@ class AuthController extends GetxController {
   }
 
   // ================= LOGIN =================
-  Future<void> login(String email, String password) async {
+  Future<void> login({
+  required String email,
+  required String password,
+}) async {
     try {
       isLoading.value = true;
 
@@ -114,6 +117,9 @@ class AuthController extends GetxController {
         return;
       }
 
+      /// 🔥 AUTO CREATE PROFILE
+      await ensureUserProfile(uid, data);
+
       // 🔥 ROLE NAVIGATION
       if (data['role'] == 'admin') {
         Get.offAll(() => AdminNavigationScreen());
@@ -130,12 +136,56 @@ class AuthController extends GetxController {
     }
   }
 
-  // ================= SEND OTP =================
+  // ================= AUTO PROFILE CREATION =================
+  Future<void> ensureUserProfile(
+      String uid, Map<String, dynamic> data) async {
+
+    final role = data['role'];
+
+    /// 👨‍🏫 TEACHER
+    if (role == 'teacher') {
+      final doc = await _db.collection('teachers').doc(uid).get();
+
+      if (!doc.exists) {
+        await _db.collection('teachers').doc(uid).set({
+          "fullName": data['name'] ?? data['fullName'] ?? "",
+          "email": data['email'] ?? "",
+          "phone": data['phone'],
+          "subjectId": null,
+          "assignedClasses": [],
+          "profileImage": null,
+          "isActive": true,
+          "createdAt": FieldValue.serverTimestamp(),
+        });
+      }
+    }
+
+    /// 🎓 STUDENT
+    if (role == 'student') {
+      final doc = await _db.collection('students').doc(uid).get();
+
+      if (!doc.exists) {
+        await _db.collection('students').doc(uid).set({
+          "fullName": data['name'] ?? data['fullName'] ?? "",
+          "email": data['email'] ?? "",
+          "phone": data['phone'],
+          "className": data['className'],    
+         "section": data['section'], 
+          "classId": data['classId'],
+          "rollNo": data['rollNo'],
+          "profileImage": null,
+          "isActive": true,
+          "createdAt": FieldValue.serverTimestamp(),
+        });
+      }
+    }
+  }
+
+  // ================= OTP SEND =================
   Future<void> sendOtpFirebase(String phone) async {
     try {
       isLoading.value = true;
 
-      // 🔥 CHECK USER EXISTS
       final checkUser = await _db
           .collection('users')
           .where('phone', isEqualTo: phone)
@@ -150,20 +200,16 @@ class AuthController extends GetxController {
 
       await _auth.verifyPhoneNumber(
         phoneNumber: '+91$phone',
-
-        verificationCompleted: (PhoneAuthCredential credential) async {
+        verificationCompleted: (credential) async {
           await _auth.signInWithCredential(credential);
         },
-
         verificationFailed: (e) {
           Get.snackbar("Error", e.message ?? "OTP Failed");
         },
-
         codeSent: (verId, resendToken) {
           verificationId.value = verId;
-          Get.toNamed('/otp'); // go to OTP screen
+          Get.toNamed('/otp');
         },
-
         codeAutoRetrievalTimeout: (verId) {
           verificationId.value = verId;
         },
@@ -177,31 +223,26 @@ class AuthController extends GetxController {
   }
 
   // ================= VERIFY OTP =================
-  Future<void> verifyOtpFirebase(
-  String verificationId,
-  String otp,
-) async {
-  try {
-    isLoading.value = true;
+  Future<void> verifyOtpFirebase(String verificationId, String otp) async {
+    try {
+      isLoading.value = true;
 
-    final credential = PhoneAuthProvider.credential(
-      verificationId: verificationId,
-      smsCode: otp,
-    );
+      final credential = PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: otp,
+      );
 
-    await _auth.signInWithCredential(credential);
+      await _auth.signInWithCredential(credential);
 
-    Get.snackbar("Success", "OTP Verified");
+      Get.snackbar("Success", "OTP Verified");
+      Get.offAllNamed('/reset-password');
 
-    // 👉 Go to reset password screen
-    Get.offAllNamed('/reset-password');
-
-  } catch (e) {
-    Get.snackbar("Error", "Invalid OTP");
-  } finally {
-    isLoading.value = false;
+    } catch (e) {
+      Get.snackbar("Error", "Invalid OTP");
+    } finally {
+      isLoading.value = false;
+    }
   }
-}
 
   // ================= RESET PASSWORD =================
   Future<void> updateNewPassword(String newPassword) async {
@@ -220,7 +261,6 @@ class AuthController extends GetxController {
       Get.snackbar("Success", "Password updated");
 
       await _auth.signOut();
-
       Get.offAllNamed('/login');
 
     } catch (e) {

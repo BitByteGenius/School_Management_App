@@ -105,24 +105,22 @@ class LoginScreen extends StatelessWidget {
 
                       // 🔷 LOGIN BUTTON
                       SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: controller.isLoading.value
-                              ? null
-                              : () {
-                                  controller.login(
-                                    email.text.trim(),
-                                    password.text.trim(),
-                                  );
-                                },
-                          child: controller.isLoading.value
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                )
-                              : const Text("Login"),
-                        ),
-                      ),
+  width: double.infinity,
+  height: 50,
+  child: Obx(() => ElevatedButton(
+        onPressed: controller.isLoading.value
+            ? null
+            : () {
+                controller.login(
+                  email: email.text.trim(),
+                  password: password.text.trim(),
+                );
+              },
+        child: controller.isLoading.value
+            ? const CircularProgressIndicator(color: Colors.white)
+            : const Text("Login"),
+      )),
+),
                     ],
                   ),
                 ),

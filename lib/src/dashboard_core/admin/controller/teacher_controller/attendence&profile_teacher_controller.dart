@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,8 @@ class AddEditTeacherController extends GetxController {
 
       String? imageUrl = old?.profileImage;
 
+      
+
       // ================= IMAGE UPLOAD =================
       if (imageFile.value != null) {
         final ref = FirebaseStorage.instance
@@ -63,15 +66,19 @@ class AddEditTeacherController extends GetxController {
 
       // ================= MODEL =================
       final teacher = TeacherModel(
-        id: id,
-        fullName: fullNameCtrl.text.trim(),
-        phone: phoneCtrl.text.trim(),
-        email: emailCtrl.text.trim(),
-        subjectId: selectedSubjectId.value,
-        assignedClasses: List<String>.from(assignedClasses),
-        profileImage: imageUrl,
-        isActive: isActive.value,
-      );
+  id: id,
+  fullName: fullNameCtrl.text.trim(),
+  phone: phoneCtrl.text.trim(),
+  email: emailCtrl.text.trim(),
+
+  subjectId: selectedSubjectId.value ?? "",
+
+  assignedClasses: List<String>.from(assignedClasses),
+
+  profileImage: imageUrl,
+
+  isActive: isActive.value,
+);
 
       // ================= FIREBASE SAVE =================
       await docRef.set(teacher.toMap());

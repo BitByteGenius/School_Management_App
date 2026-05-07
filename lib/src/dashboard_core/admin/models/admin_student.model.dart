@@ -5,7 +5,6 @@ class StudentModel {
   String fullName;
   String? rollNumber;
   String? classId;
-  String? displayClass;
 
   DateTime? dateOfBirth;
   String? gender;
@@ -21,7 +20,6 @@ class StudentModel {
     required this.fullName,
     this.rollNumber,
     this.classId,
-    this.displayClass,
     this.dateOfBirth,
     this.gender,
     this.guardianName,
@@ -31,16 +29,22 @@ class StudentModel {
     this.profileImage,
   });
 
-  // ✅ FROM FIRESTORE
+  /// ✅ SIMPLE DISPLAY (for now)
+  String get displayClass {
+    return classId ?? "No Class";
+  }
+
+  /// ✅ FROM FIRESTORE
   factory StudentModel.fromMap(String id, Map<String, dynamic> data) {
     return StudentModel(
       id: id,
       fullName: data['fullName'] ?? '',
-      rollNumber: data['rollNumber'],
-      classId: data['classId'],
-      displayClass: data['class']?.toString(),
 
-      
+      // 🔥 FIXED
+      rollNumber: data['rollNo'],
+
+      classId: data['classId'],
+
       dateOfBirth: data['dateOfBirth'] != null
           ? (data['dateOfBirth'] as Timestamp).toDate()
           : null,
@@ -54,13 +58,15 @@ class StudentModel {
     );
   }
 
-  // ✅ TO FIRESTORE
+  /// ✅ TO FIRESTORE
   Map<String, dynamic> toMap() {
     return {
       'fullName': fullName,
-      'rollNumber': rollNumber,
+
+      // 🔥 FIXED
+      'rollNo': rollNumber,
+
       'classId': classId,
-      'class': displayClass,
 
       'dateOfBirth': dateOfBirth != null
           ? Timestamp.fromDate(dateOfBirth!)

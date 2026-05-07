@@ -1,3 +1,4 @@
+import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -5,8 +6,7 @@ class TeacherController extends GetxController {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   var isLoading = false.obs;
-  var teachers = <Map<String, dynamic>>[].obs;
-  var subjects = <String>[].obs;
+  var teachers = <TeacherModel>[].obs;
 
   var searchQuery = ''.obs;
 
@@ -16,28 +16,25 @@ class TeacherController extends GetxController {
     fetchTeachers();
   }
 
-  // 🔥 Fetch Teachers (Realtime)
   void fetchTeachers() {
     isLoading.value = true;
 
     _db.collection('teachers').snapshots().listen((snapshot) {
       teachers.value = snapshot.docs.map((doc) {
-        final data = doc.data();
-        data['id'] = doc.id;
-        return data;
+        return TeacherModel.fromMap(doc.data(), doc.id);
       }).toList();
 
       isLoading.value = false;
     });
   }
 
-  // 🔍 Filter Logic (same as your provider)
-  List<Map<String, dynamic>> get filteredTeachers {
+  List<TeacherModel> get filteredTeachers {
     if (searchQuery.value.isEmpty) return teachers;
 
     return teachers.where((t) {
-      final name = (t['fullName'] ?? '').toString().toLowerCase();
-      return name.contains(searchQuery.value.toLowerCase());
+      return t.fullName
+          .toLowerCase()
+          .contains(searchQuery.value.toLowerCase());
     }).toList();
   }
 }

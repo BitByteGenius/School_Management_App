@@ -1,6 +1,7 @@
 class SubjectModel {
   final String id;
   final String name;
+  String? subjectName;
 
   SubjectModel({
     required this.id,

@@ -4,19 +4,25 @@ import 'package:flutter/material.dart';
 class StudentProfileScreen extends StatelessWidget {
   final StudentModel student;
 
-  const StudentProfileScreen({super.key, required this.student});
+  const StudentProfileScreen({
+    super.key,
+    required this.student,
+  });
 
   @override
   Widget build(BuildContext context) {
-   // final size = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: const Color(0xffF5F7FB),
+
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
-        title: const Text("Student Profile"),
         centerTitle: true,
+        title: const Text(
+          "Student Profile",
+          style: TextStyle(color: Colors.black),
+        ),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
 
       body: SingleChildScrollView(
@@ -24,139 +30,294 @@ class StudentProfileScreen extends StatelessWidget {
         child: Column(
           children: [
 
-            /// 🔵 PROFILE HEADER
+            // ================= HEADER =================
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 30),
+              padding: const EdgeInsets.symmetric(
+                vertical: 30,
+                horizontal: 20,
+              ),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xff4A90E2), Color(0xff6FCF97)],
+                  colors: [
+                    Color(0xff4A90E2),
+                    Color(0xff6FCF97),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
               ),
+
               child: Column(
                 children: [
+
+                  // PROFILE IMAGE
                   CircleAvatar(
-                    radius: 45,
+                    radius: 50,
                     backgroundColor: Colors.white,
-                    child: Text(
-                      student.fullName.isNotEmpty
-                          ? student.fullName[0].toUpperCase()
-                          : "?",
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    backgroundImage:
+                        student.profileImage != null &&
+                                student.profileImage!.isNotEmpty
+                            ? NetworkImage(student.profileImage!)
+                            : null,
+
+                    child:
+                        student.profileImage == null ||
+                                student.profileImage!.isEmpty
+                            ? Text(
+                                student.fullName.isNotEmpty
+                                    ? student.fullName[0].toUpperCase()
+                                    : "?",
+                                style: const TextStyle(
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )
+                            : null,
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
+                  // NAME
                   Text(
                     student.fullName,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
 
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
 
-                  Text(
-                    student.displayClass ?? "No Class",
-                    style: const TextStyle(
-                      color: Colors.white70,
+                  // CLASS + ROLL
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: Text(
+                      "${student.displayClass} • Roll No: ${student.rollNumber ?? 'N/A'}",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // STATUS
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: student.isActive
+                          ? Colors.green
+                          : Colors.red,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      student.isActive ? "Active" : "Inactive",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 24),
 
-            /// 📄 DETAILS CARD
+            // ================= BASIC INFO =================
             _infoCard(
-              title: "Basic Info",
+              title: "Basic Information",
               children: [
-                _infoTile(Icons.badge, "Roll No", student.rollNumber),
-                _infoTile(Icons.person, "Gender", student.gender),
-                _infoTile(Icons.calendar_today, "DOB",
-                    student.dateOfBirth?.toString().split(' ')[0]),
+
+                _infoTile(
+                  Icons.badge_outlined,
+                  "Full Name",
+                  student.fullName,
+                ),
+
+                _infoTile(
+                  Icons.confirmation_number_outlined,
+                  "Roll Number",
+                  student.rollNumber,
+                ),
+
+                _infoTile(
+                  Icons.class_,
+                  "Class",
+                  student.displayClass,
+                ),
+
+                _infoTile(
+                  Icons.person_outline,
+                  "Gender",
+                  student.gender,
+                ),
+
+                _infoTile(
+                  Icons.calendar_month,
+                  "Date of Birth",
+                  student.dateOfBirth != null
+                      ? student.dateOfBirth!
+                          .toString()
+                          .split(' ')[0]
+                      : null,
+                ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
 
-            /// 👨‍👩‍👦 GUARDIAN
+            // ================= GUARDIAN =================
             _infoCard(
               title: "Guardian Details",
               children: [
-                _infoTile(Icons.family_restroom, "Name",
-                    student.guardianName),
-                _infoTile(Icons.phone, "Phone",
-                    student.guardianPhone),
+
+                _infoTile(
+                  Icons.family_restroom,
+                  "Guardian Name",
+                  student.guardianName,
+                ),
+
+                _infoTile(
+                  Icons.phone,
+                  "Guardian Phone",
+                  student.guardianPhone,
+                ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
 
-            /// 🏠 ADDRESS
+            // ================= ADDRESS =================
             _infoCard(
-              title: "Address",
+              title: "Address Details",
               children: [
-                _infoTile(Icons.home, "Address",
-                    student.addressStreet),
+
+                _infoTile(
+                  Icons.home_outlined,
+                  "Address",
+                  student.addressStreet,
+                ),
               ],
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 25),
           ],
         ),
       ),
     );
   }
 
-  /// 🧩 CARD WIDGET
-  Widget _infoCard({required String title, required List<Widget> children}) {
+  // ================= CARD =================
+  Widget _infoCard({
+    required String title,
+    required List<Widget> children,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
+
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
+
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
-          )
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          ...children
+
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          ...children,
         ],
       ),
     );
   }
 
-  /// 📌 TILE
-  Widget _infoTile(IconData icon, String title, String? value) {
+  // ================= INFO TILE =================
+  Widget _infoTile(
+    IconData icon,
+    String title,
+    String? value,
+  ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Colors.blueGrey),
-          const SizedBox(width: 10),
+
+          Container(
+            padding: const EdgeInsets.all(10),
+
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+
+            child: Icon(
+              icon,
+              size: 20,
+              color: Colors.blue,
+            ),
+          ),
+
+          const SizedBox(width: 14),
+
           Expanded(
-            child: Text(
-              "$title: ${value ?? 'N/A'}",
-              style: const TextStyle(fontSize: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 13,
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  value == null || value.isEmpty
+                      ? "N/A"
+                      : value,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

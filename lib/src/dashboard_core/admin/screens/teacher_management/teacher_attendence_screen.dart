@@ -1,75 +1,90 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/teacher_attendence_report_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/teacher_attendencescreen_controller.dart';
+import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
+import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_attendence_monthly_report.dart';
 import 'package:esc/src/dashboard_core/common_widgets/performance_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-import '../../models/teacher_model.dart';
 
 class TeacherAttendenceScreen extends StatelessWidget {
   TeacherAttendenceScreen({super.key});
 
   final controller = Get.put(TeacherReportController());
-
   final attendanceController = Get.put(TeacherAttendencescreenController());
+  final subjectController = Get.find<SubjectController>();
 
+  // ================= SUBJECT HELPER =================
+  String getSubjectName(String subjectId) {
+    return subjectController.subjects
+        .firstWhere(
+          (s) => s.id == subjectId,
+          orElse: () => SubjectModel(id: '', name: 'No Subject'),
+        )
+        .name;
+  }
+
+  // ================= STREAM =================
   Stream<List<TeacherModel>> getTeachers() {
-    return FirebaseFirestore.instance.collection("teachers").snapshots().map(
-        (snap) => snap.docs
+    return FirebaseFirestore.instance
+        .collection("teachers")
+        .snapshots()
+        .map((snap) => snap.docs
             .map((e) => TeacherModel.fromMap(e.data(), e.id))
             .toList());
   }
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Teacher Attendance"),
+        title: Center(child: const Text("Teacher Attendance", style: TextStyle(fontWeight: FontWeight.bold),)),
       ),
+
       body: StreamBuilder<List<TeacherModel>>(
-  stream: getTeachers(),
-  builder: (context, snapshot) {
-    if (!snapshot.hasData) {
-      return const Center(child: CircularProgressIndicator());
-    }
+        stream: getTeachers(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-    final teachers = snapshot.data!;
+          final teachers = snapshot.data!;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
+          return ListView(
+            padding: EdgeInsets.all(size.width < 600 ? 12 : 16),
+            children: [
+              ...teachers.map((t) => _attendanceCard(t, size)).toList(),
 
-        /// 🔥 TEACHERS LIST
-        ...teachers.map((t) => _attendanceCard(t)).toList(),
+              const SizedBox(height: 20),
 
-        const SizedBox(height: 20),
-
-        /// 🔥 PERFORMANCE CARD (NOW SCROLLABLE ✅)
-        PerformanceCard(
-          title: 'Monthly Attendance Report',
-          subtitle: 'View detailed attendance insights for all teachers.',
-          onViewPressed: () {
-            Get.to(() => TeacherMonthlyReportScreen());
-          },
-          onDownloadPressed: () async{
-             await controller.fetchMonthlyReport(); // ✅ ensure data is loaded
-             await controller.exportToPDF();
-          },
-        ),
-      ],
+              PerformanceCard(
+                title: 'Monthly Attendance Report',
+                subtitle:
+                    'View detailed attendance insights for all teachers.',
+                onViewPressed: () {
+                  Get.to(() => TeacherMonthlyReportScreen());
+                },
+                onDownloadPressed: () async {
+                  await controller.fetchMonthlyReport();
+                  await controller.exportToPDF();
+                },
+              ),
+            ],
+          );
+        },
+      ),
     );
-  },
- ),
- );
   }
 
-  // ================= CARD =================
-  Widget _attendanceCard(TeacherModel t) {
+  // ================= ATTENDANCE CARD =================
+  Widget _attendanceCard(TeacherModel t, Size size) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.all(size.width < 600 ? 12 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -77,7 +92,6 @@ class TeacherAttendenceScreen extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
-            offset: const Offset(0, 4),
           )
         ],
       ),
@@ -85,22 +99,18 @@ class TeacherAttendenceScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              /// PROFILE
               CircleAvatar(
-                radius: 26,
+                radius: 24,
                 backgroundColor: Colors.blue.shade100,
                 child: Text(
                   t.fullName.isNotEmpty ? t.fullName[0] : "?",
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
                   ),
                 ),
               ),
-
               const SizedBox(width: 12),
 
-              /// NAME + SUBJECT
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,12 +119,14 @@ class TeacherAttendenceScreen extends StatelessWidget {
                       t.fullName,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 15,
                       ),
                     ),
                     const SizedBox(height: 4),
+
+                    /// ✅ FIXED SUBJECT
                     Text(
-                      t.subjectId ?? "No Subject",
+                      getSubjectName(t.subjectId!),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 13,
@@ -128,7 +140,7 @@ class TeacherAttendenceScreen extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          /// BUTTONS ROW
+          /// ================= BUTTONS =================
           Obx(() {
             final selected = attendanceController.todayStatus[t.id];
 
@@ -163,39 +175,39 @@ class TeacherAttendenceScreen extends StatelessWidget {
                 ),
               ],
             );
-          })
+          }),
         ],
       ),
     );
   }
-}
 
-// ================= BUTTON =================
-Widget _actionButton({
-  required String label,
-  required Color color,
-  required VoidCallback onTap,
-  required bool isSelected,
-}) {
-  return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: isSelected ? color : color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Center(
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : color,
-            fontWeight: FontWeight.bold,
+  // ================= ACTION BUTTON =================
+  Widget _actionButton({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+    required bool isSelected,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? color : color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

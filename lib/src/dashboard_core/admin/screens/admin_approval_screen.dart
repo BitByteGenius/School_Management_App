@@ -5,7 +5,12 @@ import 'package:get/get.dart';
 class AdminApprovalScreen extends StatelessWidget {
   AdminApprovalScreen({super.key});
 
-  final db = FirebaseFirestore.instance;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -14,10 +19,10 @@ class AdminApprovalScreen extends StatelessWidget {
 
       appBar: AppBar(
         elevation: 0,
-        title: const Text("User Approvals"),
+        title: Center(child: const Text("User Approvals", style: TextStyle(fontWeight: FontWeight.bold),)),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        //backgroundColor: Colors.white,
+        //foregroundColor: Colors.black,
       ),
 
       body: StreamBuilder<QuerySnapshot>(
@@ -27,12 +32,12 @@ class AdminApprovalScreen extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
 
-          // 🔄 LOADING
+          /// 🔄 LOADING
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // ❌ EMPTY STATE
+          /// ❌ EMPTY
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(
               child: Text(
@@ -48,9 +53,7 @@ class AdminApprovalScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             itemCount: users.length,
             itemBuilder: (context, i) {
-              final u = users[i];
-
-              return _userCard(u);
+              return _userCard(users[i]);
             },
           );
         },
@@ -58,124 +61,183 @@ class AdminApprovalScreen extends StatelessWidget {
     );
   }
 
+  
   // ================= USER CARD =================
   Widget _userCard(QueryDocumentSnapshot u) {
     final data = u.data() as Map<String, dynamic>;
-    final userName = data['fullName'] ?? data['name'] ?? 'No Name';
 
-  return Container(
-    margin: const EdgeInsets.only(bottom: 14),
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.05),
-          blurRadius: 10,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
+    final userId = u.id;
+    final name = data['fullName'] ?? data['name'] ?? "No Name";
+    final role = (data['role'] ?? "user").toString().toLowerCase();
 
-        /// 👤 PROFILE ICON
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: Colors.blue.shade50,
-          child: Text(
-            userName.isNotEmpty ? userName[0].toUpperCase() : "U",
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: Colors.blue,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+
+          /// 👤 AVATAR
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: Colors.blue.shade50,
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : "U",
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.blue,
+              ),
             ),
           ),
-        ),
 
-        const SizedBox(width: 14),
+          const SizedBox(width: 14),
 
-        /// 📝 USER INFO
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          /// 📝 INFO
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.badge, size: 14, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Text(
+                      role.toUpperCase(),
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 10),
+
+          /// ✅ ACTIONS
+          Column(
             children: [
 
-              Text(
-                userName,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+              /// APPROVE BUTTON
+              InkWell(
+                onTap: () => _approveUser(userId, data),
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.check, color: Colors.green),
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
 
-              Row(
-                children: [
-                  const Icon(Icons.badge, size: 14, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    data['role'] ?? 'User',
-                    style: const TextStyle(color: Colors.grey),
+              /// REJECT BUTTON
+              InkWell(
+                onTap: () async {
+                  await db.collection('users').doc(userId).update({
+                    "status": "rejected",
+                  });
+
+                  Get.snackbar("Rejected", "User Rejected ❌");
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ],
+                  child: const Icon(Icons.close, color: Colors.red),
+                ),
               ),
             ],
-          ),
-        ),
+          )
+        ],
+      ),
+    );
+  }
 
-        const SizedBox(width: 10),
+  // ================= APPROVE FUNCTION =================
+  Future<void> _approveUser(
+      String userId, Map<String, dynamic> data) async {
+    try {
+      Get.dialog(
+        const Center(child: CircularProgressIndicator()),
+        barrierDismissible: false,
+      );
 
-        /// ✅ ACTION BUTTONS
-        Column(
-          children: [
+      final role = (data['role'] ?? "").toString().toLowerCase();
 
-            InkWell(
-  onTap: () async {
-    await db.collection('users').doc(u.id).update({
-      "status": "approved",
-      "isApproved": true,
-    });
+      /// 🔹 UPDATE USER STATUS
+      await db.collection('users').doc(userId).update({
+        "status": "approved",
+        "isApproved": true,
+      });
 
-    Get.snackbar("Success", "User Approved ✅");
-  },
-  borderRadius: BorderRadius.circular(10),
-  child: Container(
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: Colors.green.withOpacity(0.1),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: const Icon(Icons.check, color: Colors.green),
-  ),
-),
+      /// 🔹 CREATE TEACHER
+      if (role == "teacher") {
+        final doc = await db.collection('teachers').doc(userId).get();
 
-            const SizedBox(height: 8),
+        if (!doc.exists) {
+          await db.collection('teachers').doc(userId).set({
+            "fullName": data['fullName'] ?? data['name'] ?? "",
+            "email": data['email'] ?? "",
+            "phone": data['phone'] ?? "",
+            "subjectId": null,
+            "assignedClasses": [],
+            "profileImage": null,
+            "isActive": true,
+            "createdAt": FieldValue.serverTimestamp(),
+          });
+        }
+      }
 
-            InkWell(
-              onTap: () {
-                db.collection('users').doc(u.id).update({
-                  "status": "rejected"
-                });
-                Get.snackbar("Rejected", "User Rejected ❌");
-              },
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.close, color: Colors.red),
-              ),
-            ),
-          ],
-        )
-      ],
-    ),
-  );
-}
+      /// 🔹 CREATE STUDENT
+      if (role == "student") {
+        final doc = await db.collection('students').doc(userId).get();
+
+        if (!doc.exists) {
+          await db.collection('students').doc(userId).set({
+            "fullName": data['fullName'] ?? data['name'] ?? "",
+            "email": data['email'] ?? "",
+            "phone": data['phone'] ?? "",
+            "classId": data['classId'],
+            "rollNo": data['rollNo'],
+            "profileImage": null,
+            "isActive": true,
+            "createdAt": FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      Get.back(); // close loader
+      Get.snackbar("Success", "User Approved ✅");
+
+    } catch (e) {
+      Get.back();
+      Get.snackbar("Error", e.toString());
+    }
+  }
 }

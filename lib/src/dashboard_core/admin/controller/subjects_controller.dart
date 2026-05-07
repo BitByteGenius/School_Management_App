@@ -6,6 +6,7 @@ class SubjectController extends GetxController {
   final _db = FirebaseFirestore.instance;
 
   var subjects = <SubjectModel>[].obs;
+  var subjectMap = <String, String>{}.obs;
 
   @override
   void onInit() {
@@ -15,9 +16,16 @@ class SubjectController extends GetxController {
 
   void fetchSubjects() {
     _db.collection("subjects").snapshots().listen((snap) {
-      subjects.value = snap.docs
+      final list = snap.docs
           .map((e) => SubjectModel.fromMap(e.data(), e.id))
           .toList();
+
+      subjects.value = list;
+
+      // 🔥 CREATE FAST LOOKUP MAP
+      subjectMap.value = {
+        for (var s in list) s.id: s.name,
+      };
     });
   }
 }

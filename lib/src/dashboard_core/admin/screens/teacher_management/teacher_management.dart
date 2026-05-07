@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/teacher_attendence_percentage_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/teacher_attendence_percentage_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
 import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
-import 'package:esc/src/dashboard_core/admin/screens/student_management/add_edit_teacher_screen.dart';
+import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_profile_edit_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/widget/teacher_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 class TeacherManagementScreen extends StatelessWidget {
   TeacherManagementScreen({super.key});
 
- final attendanceController = Get.find<AttendanceController>();
+  final attendanceController = Get.find<AttendanceController>();
   final subjectController = Get.find<SubjectController>();
 
   Stream<List<TeacherModel>> getTeachers() {
@@ -35,12 +35,6 @@ class TeacherManagementScreen extends StatelessWidget {
           "Teachers",
           style: TextStyle(color: Colors.black),
         ),
-        actions: const [
-          Icon(Icons.search, color: Colors.black),
-          SizedBox(width: 12),
-          Icon(Icons.notifications_none, color: Colors.black),
-          SizedBox(width: 12),
-        ],
       ),
 
       body: StreamBuilder<List<TeacherModel>>(
@@ -55,17 +49,6 @@ class TeacherManagementScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                "FACULTY MANAGEMENT",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.green,
-                  letterSpacing: 1,
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
               Text(
                 "${teachers.length} Teachers",
                 style: const TextStyle(
@@ -78,14 +61,14 @@ class TeacherManagementScreen extends StatelessWidget {
               const SizedBox(height: 6),
 
               const Text(
-                "Overseeing academic excellence and classroom engagement.",
+                "Manage faculty and performance tracking",
                 style: TextStyle(color: Colors.grey),
               ),
 
               const SizedBox(height: 20),
 
               /// ADD BUTTON
-              Container(
+              /*Container(
                 height: 55,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
@@ -96,7 +79,7 @@ class TeacherManagementScreen extends StatelessWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(30),
                   onTap: () {
-                    Get.to(() => const AddEditTeacherScreen());
+                    Get.to(() => AddEditTeacherScreen());
                   },
                   child: const Center(
                     child: Row(
@@ -105,19 +88,18 @@ class TeacherManagementScreen extends StatelessWidget {
                         Icon(Icons.person_add, color: Colors.white),
                         SizedBox(width: 8),
                         Text(
-                          "Add New Faculty",
+                          "Add New Teacher",
                           style: TextStyle(color: Colors.white),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ),
+              ),*/
 
               const SizedBox(height: 20),
 
-              /// TEACHERS
-              ...teachers.map((t) => _teacherCard(context, t)).toList(),
+              ...teachers.map((t) => _teacherCard(context, t)),
             ],
           );
         },
@@ -126,13 +108,17 @@ class TeacherManagementScreen extends StatelessWidget {
   }
 
   // ================= TEACHER CARD =================
-  Widget _teacherCard(BuildContext context,  TeacherModel t) {
+  Widget _teacherCard(BuildContext context, TeacherModel t) {
+
     final subjectName = subjectController.subjects
         .firstWhere(
           (s) => s.id == t.subjectId,
-          orElse: () => SubjectModel(id: '', name: 'No Subject'),
+          orElse: () => SubjectModel(id: '', name: ''),
         )
         .name;
+
+    final firstLetter =
+        (t.fullName.isNotEmpty) ? t.fullName[0].toUpperCase() : "?";
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -147,14 +133,17 @@ class TeacherManagementScreen extends StatelessWidget {
         children: [
           Row(
             children: [
+
+              /// PROFILE
               CircleAvatar(
                 radius: 26,
-                backgroundImage:
-                    (t.profileImage != null && t.profileImage!.isNotEmpty)
-                        ? NetworkImage(t.profileImage!)
-                        : null,
-                child: (t.profileImage == null || t.profileImage!.isEmpty)
-                    ? Text(t.fullName[0])
+                backgroundImage: (t.profileImage != null &&
+                        t.profileImage!.isNotEmpty)
+                    ? NetworkImage(t.profileImage!)
+                    : null,
+                child: (t.profileImage == null ||
+                        t.profileImage!.isEmpty)
+                    ? Text(firstLetter)
                     : null,
               ),
 
@@ -165,6 +154,7 @@ class TeacherManagementScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+
                     Text(
                       t.fullName,
                       style: const TextStyle(
@@ -172,42 +162,89 @@ class TeacherManagementScreen extends StatelessWidget {
                         fontSize: 16,
                       ),
                     ),
+
                     const SizedBox(height: 4),
-                    Text(
-                      subjectName,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
+
+                    if (subjectName.isNotEmpty)
+                      Text(
+                        subjectName,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
                   ],
                 ),
               ),
 
-              /// CLASS CHIP
-           Material(
-  color: Colors.transparent,
-  child: InkWell(
-    borderRadius: BorderRadius.circular(20),
-    onTap: () {
-      _showClassesSheet(context, t.assignedClasses);
-    },
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.teal.shade100,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        "${t.assignedClasses.length} Classes ▼",
-        style: const TextStyle(fontSize: 12),
-      ),
-    ),
-  ),
-)
+              /// CLASS COUNT
+              InkWell(
+                  borderRadius: BorderRadius.circular(25),
+                  onTap: () {
+                    _showClassesSheet(context, t.assignedClasses);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.teal.shade50,
+                      borderRadius: BorderRadius.circular(25),
+                      border: Border.all(
+                        color: Colors.teal.shade200,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.class_,
+                          size: 16,
+                          color: Colors.teal.shade700,
+                        ),
+                        const SizedBox(width: 6),
+              
+                        Text(
+                          "${t.assignedClasses.length}",
+                          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Colors.teal.shade800,
+                          ),
+                        ),
+              
+                        const SizedBox(width: 4),
+              
+                        Text(
+                          "Classes",
+                          style: TextStyle(
+              fontSize: 12,
+              color: Colors.teal.shade700,
+                          ),
+                        ),
+              
+                        const SizedBox(width: 4),
+              
+                        Icon(
+                          Icons.arrow_drop_down,
+                          size: 18,
+                          color: Colors.teal.shade700,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
 
           const SizedBox(height: 16),
 
-          /// STATS
+          /// STATS ROW
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -216,13 +253,11 @@ class TeacherManagementScreen extends StatelessWidget {
               FutureBuilder<double>(
                 future: attendanceController.getAttendancePercentage(t.id),
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return _statBox("ATTENDANCE", "...");
-                  }
-
                   return _statBox(
                     "ATTENDANCE",
-                    "${snapshot.data!.toStringAsFixed(0)}%",
+                    snapshot.hasData
+                        ? "${snapshot.data!.toStringAsFixed(0)}%"
+                        : "...",
                   );
                 },
               ),
@@ -244,7 +279,9 @@ class TeacherManagementScreen extends StatelessWidget {
                   child: const Text("Edit"),
                 ),
               ),
+
               const SizedBox(width: 10),
+
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {
@@ -254,7 +291,7 @@ class TeacherManagementScreen extends StatelessWidget {
                 ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -273,10 +310,12 @@ class _statBox extends StatelessWidget {
     return Container(
       width: 90,
       padding: const EdgeInsets.all(10),
+
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(12),
       ),
+
       child: Column(
         children: [
           Text(title, style: const TextStyle(fontSize: 10)),
@@ -291,63 +330,39 @@ class _statBox extends StatelessWidget {
   }
 }
 
-//============= CLASS SHEET =================
+/// ================= CLASS BOTTOM SHEET =================
 void _showClassesSheet(BuildContext context, List<String> classes) {
   showModalBottomSheet(
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (context) {
+    builder: (_) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+
             const Text(
               "Assigned Classes",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
+
             const SizedBox(height: 12),
-            const Divider(),
 
-            const SizedBox(height: 8),
-
-            ...classes.map((c) {
-              return Container(
+            ...classes.map(
+              (c) => Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.teal.shade50,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.class_, size: 18),
-                    const SizedBox(width: 10),
-                    Text(c),
-                  ],
-                ),
-              );
-            }).toList(),
+                child: Text(c),
+              ),
+            ),
           ],
         ),
       );

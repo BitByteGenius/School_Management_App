@@ -1,5 +1,5 @@
-import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/add_student.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/widget/student_profile.dart';
@@ -40,7 +40,7 @@ class _StudentManagementScreenState extends State<StudentManagementScreen> {
         ],
       ),
 
-        floatingActionButton: FloatingActionButton.extended(
+        /*floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
          Get.to(() => AddEditStudentScreen(
           student: null,
@@ -49,7 +49,7 @@ class _StudentManagementScreenState extends State<StudentManagementScreen> {
          },
          icon: const Icon(Icons.add),
          label: const Text("Add Student"),
-         ),
+         ),*/
 
       body: Column(
         children: [

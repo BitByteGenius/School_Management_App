@@ -30,7 +30,7 @@ class StudentController extends GetxController {
 
       // generate class list
       final uniqueClasses =
-          students.map((e) => e.displayClass ?? '').toSet().toList();
+          students.map((e) => e.displayClass).toSet().toList();
 
       classes.value = ['All',...uniqueClasses];
 

@@ -1,3 +1,4 @@
+import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
 import 'package:esc/src/routing/app_pages.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ class MyApp extends StatelessWidget {
         splitScreenMode: true,
         builder: (context, child) {
           return GetMaterialApp(
+            initialBinding:TeacherBinding(),
             debugShowCheckedModeBanner: false,
 
             theme: ThemeData(brightness: Brightness.light),

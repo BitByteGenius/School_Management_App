@@ -1,3 +1,5 @@
+import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
+import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
 import 'package:flutter/material.dart';
 
 import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
@@ -6,207 +8,348 @@ import 'package:get/get.dart';
 class TeacherProfileScreen extends StatelessWidget {
   final TeacherModel teacher;
 
-  const TeacherProfileScreen({super.key, required this.teacher});
+  const TeacherProfileScreen({
+    super.key,
+    required this.teacher,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final subjectController = Get.find<SubjectController>();
+    Obx(() {
+      final subjectName = subjectController.subjects
+          .firstWhere(
+            (s) => s.id == teacher.subjectId,
+            orElse: () => SubjectModel(id: '', name: 'No Subject'),
+          )
+          .name;
+
+      return Text(subjectName);
+    });
+
     return Scaffold(
-      backgroundColor: const Color(0xfff5f6fa),
-
-      appBar: AppBar(
-        title: const Text("Profile"),
-        centerTitle: true,
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-
-            /// ================= PROFILE HEADER =================
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xff1e2a78), Color(0xff3c4fe0)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 45,
-                    backgroundImage: (teacher.profileImage != null &&
-                            teacher.profileImage!.isNotEmpty)
-                        ? NetworkImage(teacher.profileImage!)
-                        : null,
-                    child: (teacher.profileImage == null ||
-                            teacher.profileImage!.isEmpty)
-                        ? Text(
-                            teacher.fullName[0],
-                            style: const TextStyle(fontSize: 28),
-                          )
-                        : null,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    teacher.fullName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  Text(
-                    teacher.subjectId ?? "No Subject",
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  /// STATUS
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        teacher.isActive ? Icons.circle : Icons.circle_outlined,
-                        color: teacher.isActive ? Colors.green : Colors.red,
-                        size: 10,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        teacher.isActive ? "Active" : "Inactive",
-                        style: const TextStyle(color: Colors.white),
-                      )
-                    ],
-                  )
-                ],
-              ),
+        backgroundColor: const Color(0xffF4F7FC),
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: Colors.white,
+          centerTitle: true,
+          title: const Text(
+            "Teacher Profile",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
             ),
-
-            const SizedBox(height: 20),
-
-            /// ================= INFO =================
-            _infoTile(Icons.phone, "Phone", teacher.phone),
-            _infoTile(Icons.email, "Email", teacher.email),
-
-            const SizedBox(height: 20),
-
-            /// ================= CLASSES =================
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Assigned Classes",
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            Wrap(
-              spacing: 8,
-              children: teacher.assignedClasses.map((c) {
-                return Chip(label: Text(c));
-              }).toList(),
-            ),
-
-            const SizedBox(height: 30),
-
-            /// ================= STATS =================
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                _statCard("Students", "45"),
-                _statCard("Attendance", "98%"),
-                _statCard("Rating", "4.5 ⭐"),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            /// ================= ACTIONS =================
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Get.back();
-                    },
-                    child: const Text("Back"),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // you can navigate to edit
-                    },
-                    child: const Text("Edit Profile"),
-                  ),
-                ),
-              ],
-            )
-          ],
+          ),
         ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: 800,
+              ),
+              child: Column(children: [
+                /// ================= HEADER =================
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xff1E3C72),
+                        Color(0xff2A5298),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      /// PROFILE IMAGE
+                      CircleAvatar(
+                        radius: size.width < 500 ? 45 : 55,
+                        backgroundColor: Colors.white,
+                        backgroundImage: teacher.profileImage != null &&
+                                teacher.profileImage!.isNotEmpty
+                            ? NetworkImage(
+                                teacher.profileImage!,
+                              )
+                            : null,
+                        child: teacher.profileImage == null ||
+                                teacher.profileImage!.isEmpty
+                            ? Text(
+                                teacher.fullName[0].toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )
+                            : null,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      /// NAME
+                      Text(
+                        teacher.fullName,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: size.width < 500 ? 22 : 26,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      /// SUBJECT
+                      Container(
+  padding: const EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 6,
+  ),
+  decoration: BoxDecoration(
+    color: Colors.white.withOpacity(0.15),
+    borderRadius: BorderRadius.circular(30),
+  ),
+  child: Obx(() {
+    final subjectName = subjectController.subjects
+        .firstWhere(
+          (s) => s.id == teacher.subjectId,
+          orElse: () => SubjectModel(id: '', name: 'No Subject'),
+        )
+        .name;
+
+    return Text(
+      subjectName,
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w500,
       ),
     );
+  }),
+),
+
+                      const SizedBox(height: 16),
+
+                      /// STATUS
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: teacher.isActive
+                              ? Colors.green.withOpacity(0.2)
+                              : Colors.red.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: teacher.isActive
+                                  ? Colors.greenAccent
+                                  : Colors.redAccent,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              teacher.isActive
+                                  ? "Active Teacher"
+                                  : "Inactive Teacher",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                /// ================= INFO SECTION =================
+                _sectionCard(
+                  title: "Personal Information",
+                  icon: Icons.person,
+                  child: Column(
+                    children: [
+                      _infoTile(
+                        Icons.phone,
+                        "Phone",
+                        teacher.phone,
+                      ),
+                      const Divider(),
+                      _infoTile(
+                        Icons.email,
+                        "Email",
+                        teacher.email,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                /// ================= ASSIGNED CLASSES =================
+                _sectionCard(
+                  title: "Assigned Classes",
+                  icon: Icons.class_,
+                  child: teacher.assignedClasses.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: 10,
+                          ),
+                          child: Text(
+                            "No assigned classes",
+                            style: TextStyle(
+                              color: Colors.grey,
+                            ),
+                          ),
+                        )
+                      : Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: teacher.assignedClasses.map((c) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: Colors.blue.shade100,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.school,
+                                    size: 18,
+                                    color: Colors.blue.shade700,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    c,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.blue.shade900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                ),
+              ]),
+            ),
+          ),
+        ));
   }
 
   /// ================= INFO TILE =================
-  Widget _infoTile(IconData icon, String title, String? value) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+  Widget _infoTile(
+    IconData icon,
+    String title,
+    String? value,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: 8,
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.blue),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              Text(value ?? "-",
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-            ],
-          )
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.blue.shade700,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value ?? "-",
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
-}
 
-/// ================= STAT CARD =================
-class _statCard extends StatelessWidget {
-  final String title;
-  final String value;
-
-  const _statCard(this.title, this.value);
-
-  @override
-  Widget build(BuildContext context) {
+  /// ================= SECTION CARD =================
+  Widget _sectionCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) {
     return Container(
-      width: 100,
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+          ),
+        ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 12)),
-          const SizedBox(height: 6),
-          Text(value,
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              Icon(icon, color: Colors.blue),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          child,
         ],
       ),
     );
