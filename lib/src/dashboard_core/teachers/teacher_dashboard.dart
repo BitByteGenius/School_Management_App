@@ -1,4 +1,12 @@
+/// ================= TEACHER DASHBOARD SCREEN =================
+
 import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
+import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
+import 'package:esc/src/dashboard_core/admin/screens/notice_screen/send_notice_screen.dart';
+import 'package:esc/src/dashboard_core/common_widgets/assigned_class_chip.dart';
+import 'package:esc/src/dashboard_core/common_widgets/section_card.dart';
+import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
+import 'package:esc/src/dashboard_core/common_widgets/teacher_schedule_card.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/teachers/controller/teacher_dashboard_controller.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
@@ -10,36 +18,31 @@ class TeacherDashboardScreen extends StatelessWidget {
 
   final c = Get.put(TeacherDashboardController());
 
-    final subjectController = Get.find<SubjectController>();
-
-
-  String getSubjectName(String? id) {
-  if (id == null || id.isEmpty) return "No Subject";
-
-  final subject = subjectController.subjects
-      .firstWhereOrNull((s) => s.id == id);
-
-  return subject?.name ?? "Loading...";
-}
-
+  final subjectController = Get.find<SubjectController>();
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
     final isTablet = size.width > 600;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
+
       body: SafeArea(
         child: Obx(() {
           if (c.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(isTablet ? 28 : 16),
+
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
                 /// ================= HEADER =================
                 _header(),
@@ -49,114 +52,147 @@ class TeacherDashboardScreen extends StatelessWidget {
                 /// ================= HERO CARD =================
                 _heroCard(isTablet),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
                 /// ================= QUICK ACTIONS =================
-                Text(
-                  "Quick Command Center",
+
+                const Text(
+                  "Quick Actions",
                   style: TextStyle(
-                    fontSize: isTablet ? 20 : 18,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
 
                 const SizedBox(height: 10),
 
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: isTablet ? 4 : 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 1.2,
-                  ),
-                  itemBuilder: (_, i) {
-                    final items = [
-                      _actionCard(Icons.check, "Attendance"),
-                      _actionCard(Icons.upload, "Homework"),
-                      _actionCard(Icons.campaign, "Notice"),
-                      _actionCard(Icons.people, "Students"),
-                    ];
-                    return items[i];
-                  },
+                StatsGrid(
+                  items: [
+                    StatTile(
+                      title: 'Students',
+                      icon: Icons.people,
+                      color: Colors.purple,
+                      onTap: () {},
+                    ),
+
+                    StatTile(
+                      title: 'Attendance',
+                      icon: Icons.check_circle,
+                      color: Colors.green,
+                      onTap: () {
+                        Get.to(() => ());
+                      },
+                    ),
+
+                    StatTile(
+                      title: 'Homework',
+                      icon: Icons.book,
+                      color: Colors.orange,
+                      onTap: () {},
+                    ),
+
+                    StatTile(
+                      title: 'Send Notice',
+                      icon: Icons.campaign,
+                      color: Colors.red,
+                      onTap: () {
+                         Get.to(() => SendNoticeScreen());
+                         }
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                /// ================= ASSIGNED CLASSES =================
+
+                SectionCard(
+                  title: "Assigned Classes",
+                  icon: Icons.class_,
+
+                  child: c.assignedClasses.isEmpty
+
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+
+                          child: Text(
+                            "No assigned classes",
+
+                            style: TextStyle(
+                              color: Colors.grey,
+                            ),
+                          ),
+                        )
+
+                      : Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+
+                          children:
+                              c.assignedClasses.map((className) {
+                            return AssignedClassChip(
+                              className: className,
+                            );
+                          }).toList(),
+                        ),
                 ),
 
                 const SizedBox(height: 20),
 
-                /// ================= CLASSES =================
-                Text(
-                  "My Classes",
-                  style: TextStyle(
-                    fontSize: isTablet ? 20 : 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                /// ================= CLASS SCHEDULE =================
 
-                const SizedBox(height: 10),
+                SectionCard(
+                  title: "Class Schedule",
+                  icon: Icons.calendar_month,
 
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: c.todayClasses.length,
-                  itemBuilder: (_, i) {
-                    final cls = c.todayClasses[i];
+                  child: c.schedules.isEmpty
 
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                          )
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: Colors.blue.shade100,
-                            child: Text(
-                              (cls['class_name'] ?? "").toString(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+
+                          child: Text(
+                            "No schedule assigned",
+
+                            style: TextStyle(
+                              color: Colors.grey,
+                            ),
+                          ),
+                        )
+
+                      : Column(
+                          children: c.schedules.map((schedule) {
+                            final subjectName =
+                                subjectController.subjects
+                                    .firstWhere(
+                                      (s) =>
+                                          s.id ==
+                                          schedule['subjectId'],
+
+                                      orElse: () => SubjectModel(
+                                        id: '',
+                                        name: 'Unknown Subject',
+                                      ),
+                                    )
+                                    .name;
+
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: 12),
+
+                              child: TeacherScheduleCard(
+                                className:
+                                    schedule['className'] ?? "",
+
+                                subjectName: subjectName,
+
+                                period:
+                                    schedule['period'] ?? "",
+
+                                day: schedule['day'] ?? "",
                               ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 12),
-
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Class ${cls['class_name']} - ${cls['section']}",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-  "Subject: ${getSubjectName(cls['subject_id'])}",
-  style: TextStyle(
-    color: Colors.grey.shade600,
-    fontSize: 13,
-  ),
-),
-                              ],
-                            ),
-                          ),
-
-                          const Icon(Icons.arrow_forward_ios, size: 16)
-                        ],
-                      ),
-                    );
-                  },
+                            );
+                          }).toList(),
+                        ),
                 ),
               ],
             ),
@@ -166,38 +202,50 @@ class TeacherDashboardScreen extends StatelessWidget {
     );
   }
 
-  // ================= HEADER =================
+  /// ================= HEADER =================
+
   Widget _header() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Obx(() => Text(
-              "Hello, ${c.teacherName.value} 👋",
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            )),
 
-        /// LOGOUT
+      children: [
+        Obx(
+          () => Text(
+            "Hello, ${c.teacherName.value} 👋",
+
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+
         IconButton(
           icon: const Icon(Icons.logout),
+
           onPressed: () {
             Get.dialog(
               AlertDialog(
                 title: const Text("Logout"),
-                content:
-                    const Text("Are you sure you want to logout?"),
+
+                content: const Text(
+                  "Are you sure you want to logout?",
+                ),
+
                 actions: [
                   TextButton(
                     onPressed: () => Get.back(),
+
                     child: const Text("Cancel"),
                   ),
+
                   ElevatedButton(
                     onPressed: () {
                       Get.back();
+
                       Get.offAll(() => LoginScreen());
                     },
+
                     child: const Text("Logout"),
                   ),
                 ],
@@ -209,27 +257,35 @@ class TeacherDashboardScreen extends StatelessWidget {
     );
   }
 
-  // ================= HERO CARD =================
+  /// ================= HERO CARD =================
+
   Widget _heroCard(bool isTablet) {
     return Container(
       padding: EdgeInsets.all(isTablet ? 24 : 18),
+
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xff2E3192), Color(0xff1BFFFF)],
-        ),
+        color: Colors.blue,
+
         borderRadius: BorderRadius.circular(20),
       ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
           const Text(
-            "Your schedule is",
-            style: TextStyle(color: Colors.white70),
+            "Welcome back 👋",
+
+            style: TextStyle(
+              color: Colors.white70,
+            ),
           ),
+
           const SizedBox(height: 6),
 
           const Text(
-            "60% complete",
+            "Your schedule is ready for today",
+
             style: TextStyle(
               color: Colors.white,
               fontSize: 22,
@@ -240,59 +296,54 @@ class TeacherDashboardScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment:
+                MainAxisAlignment.spaceBetween,
+
             children: [
-              _stat("${c.assignedClasses}", "Classes"),
-              _stat("${c.activeHomeworks}", "Pending"),
-              _stat("${c.todayClasses.length}", "Students"),
+              _stat(
+                "${c.assignedClassesCount.value}",
+                "Classes",
+              ),
+
+              _stat(
+                "${c.activeHomeworks.value}",
+                "Homework",
+              ),
+
+              _stat(
+                "${c.schedules.length}",
+                "Schedules",
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
   }
 
-  // ================= STAT =================
+  /// ================= SMALL STAT =================
+
   Widget _stat(String value, String label) {
     return Column(
       children: [
         Text(
           value,
+
           style: const TextStyle(
             color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        Text(label, style: const TextStyle(color: Colors.white70)),
-      ],
-    );
-  }
 
-  // ================= ACTION CARD =================
-  Widget _actionCard(IconData icon, String title) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-          )
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 30, color: Colors.blue),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+        Text(
+          label,
+
+          style: const TextStyle(
+            color: Colors.white70,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

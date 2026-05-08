@@ -53,6 +53,12 @@ class AddEditTeacherController extends GetxController {
   isActive.value = teacher.isActive;
 }
 
+  /// ================= REMOVE SCHEDULE =================
+
+   void removeSchedule(int index) {
+  schedules.removeAt(index);
+  }
+
   // ================= ADD SCHEDULE =================
   void addSchedule() {
     if (selectedClass.value.isEmpty ||

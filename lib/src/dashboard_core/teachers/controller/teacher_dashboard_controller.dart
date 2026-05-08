@@ -9,8 +9,16 @@ class TeacherDashboardController extends GetxController {
   var isLoading = false.obs;
 
   var teacherName = "".obs;
-  var assignedClasses = 0.obs;
   var activeHomeworks = 0.obs;
+
+  var assignedClassesCount = 0.obs;
+
+  /// ASSIGNED CLASSES
+  var assignedClasses = <String>[].obs;
+
+  /// SCHEDULES
+  var schedules = <Map<String, dynamic>>[].obs;
+
 
   var todayClasses = <Map<String, dynamic>>[].obs;
 
@@ -43,31 +51,26 @@ class TeacherDashboardController extends GetxController {
       /// ✅ Teacher Name
       teacherName.value = teacherData['fullName'] ?? "Teacher";
 
-      /// ✅ Assigned Classes ARRAY
-      List assigned = teacherData['assignedClasses'] ?? [];
+      /// ASSIGNED CLASSES
+      List classes = teacherData['assignedClasses'] ?? [];
 
-      assignedClasses.value = assigned.length;
+      assignedClasses.value =
+          classes.map((e) => e.toString()).toList();
 
-      /// 🔥 CONVERT STRING → UI DATA
-      todayClasses.value = assigned.map((c) {
-        // Example: "Class 4-A"
-        final parts = c.toString().split(" ");
+      assignedClassesCount.value = assignedClasses.length;
 
-        String className = "";
-        String section = "";
+      /// ================= SCHEDULES =================
 
-        if (parts.length > 1 && parts[1].contains("-")) {
-          final sub = parts[1].split("-");
-          className = sub[0]; // 4
-          section = sub[1];   // A
-        }
+List scheduleList = teacherData['schedules'] ?? [];
 
-        return {
-          "class_name": className,
-          "section": section,
-          "subject_id": teacherData['subjectId'] ?? "N/A",
-        };
-      }).toList();
+schedules.value = scheduleList.map((schedule) {
+  return {
+    "className": schedule['className'] ?? "",
+    "subjectId": schedule['subjectId'] ?? "",
+    "period": schedule['period'] ?? "",
+    "day": schedule['day'] ?? "",
+  };
+}).toList();
 
       /// 🔥 HOMEWORK COUNT
       final hwSnap = await _db

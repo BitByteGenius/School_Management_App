@@ -221,42 +221,118 @@ Widget build(BuildContext context) {
                   const SizedBox(height: 20),
 
                   // ================= SCHEDULE LIST =================
-                  Obx(() {
-                    return Column(
-                      children: controller.schedules.map((s) {
-                        final subjectName = subjectController.subjects
-                            .firstWhere(
-                              (e) => e.id == s.subjectId,
-                              orElse: () =>
-                                  subjectController.subjects.first,
-                            )
-                            .name;
+                  /// ================= SCHEDULE LIST =================
+Obx(() {
+  return Column(
+    children: List.generate(
+      controller.schedules.length,
+      (index) {
+        final s = controller.schedules[index];
 
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
+        final subjectName = subjectController.subjects
+            .firstWhere(
+              (e) => e.id == s.subjectId,
+              orElse: () =>
+                  subjectController.subjects.first,
+            )
+            .name;
 
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.grey.shade300,
-                            ),
-                          ),
+        return Dismissible(
+          key: Key(
+            "${s.className}-${s.period}-${s.day}-$index",
+          ),
 
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Class: ${s.className}"),
-                              Text("Period: ${s.period}"),
-                              Text("Subject: $subjectName"),
-                              Text("Day: ${s.day}"),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    );
-                  }),
+          direction: DismissDirection.endToStart,
+
+          background: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+            ),
+
+            alignment: Alignment.centerRight,
+
+            decoration: BoxDecoration(
+              color: Colors.red.shade400,
+
+              borderRadius: BorderRadius.circular(14),
+            ),
+
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+
+              children: [
+                Icon(
+                  Icons.delete,
+                  color: Colors.white,
+                ),
+
+                SizedBox(width: 8),
+
+                Text(
+                  "Remove",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          onDismissed: (_) {
+            controller.removeSchedule(index);
+
+            Get.snackbar(
+              "Removed",
+              "Schedule removed",
+              snackPosition: SnackPosition.BOTTOM,
+            );
+          },
+
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+
+            padding: const EdgeInsets.all(14),
+
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+
+              borderRadius: BorderRadius.circular(14),
+
+              border: Border.all(
+                color: Colors.grey.shade300,
+              ),
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+              children: [
+                Text(
+                  "Class: ${s.className}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text("Period: ${s.period}"),
+
+                Text("Subject: $subjectName"),
+
+                Text("Day: ${s.day}"),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}),
 
                   const SizedBox(height: 20),
 
