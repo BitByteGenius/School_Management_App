@@ -1,407 +1,230 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_promotion_controller.dart';
+import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+class StudentListByClassScreen extends StatelessWidget {
+  final String classId;
+  final String className;
 
-class ClassPromotionScreen extends StatelessWidget {
-  ClassPromotionScreen({super.key});
-
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-
-  final controller = Get.put(
-    ClassPromotionController(),
-  );
-
-  /// FETCH NEXT CLASSES FROM FIREBASE
-Stream<QuerySnapshot<Map<String, dynamic>>> getAllClasses() {
-  return _db.collection('classes').snapshots();
-}
-
+  const StudentListByClassScreen({
+    super.key,
+    required this.classId,
+    required this.className,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final controller = Get.find<ClassPromotionController>();
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FB),
-
       appBar: AppBar(
-        elevation: 0,
-        centerTitle: true,
-        backgroundColor: Colors.white,
-
-        title: const Text(
-          "Class Management",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: Text("Students - $className"),
+        actions: [
+          Obx(() {
+            if (controller.selectedStudents.isEmpty) {
+              return const SizedBox();
+            }
+            return IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: controller.clearSelection,
+            );
+          })
+        ],
       ),
 
-      body: StreamBuilder<
-          QuerySnapshot<Map<String, dynamic>>>(
-        stream: controller.getClasses(),
+      body: Column(
+        children: [
 
-        builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+          /// ================= STUDENT LIST =================
+          Expanded(
+            child: StreamBuilder<List<StudentModel>>(
+              stream: controller.getStudentsByClassId(classId),
 
-          if (!snapshot.hasData ||
-              snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text("No Classes Found"),
-            );
-          }
+              builder: (context, snapshot) {
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                      child: CircularProgressIndicator());
+                }
 
-          final classes = snapshot.data!.docs;
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(
+                    child: Text("No Students Found"),
+                  );
+                }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: classes.length,
+                final students = snapshot.data!;
 
-            itemBuilder: (context, index) {
-              final data = classes[index].data();
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: students.length,
 
-              final classId = classes[index].id;
+                  itemBuilder: (context, index) {
+                    final s = students[index];
 
-              final className =
-                  "${data['name']}-${data['section']}";
+                    /// 🔥 FIXED: Obx ONLY around reactive part
+                    return Obx(() {
+                      final isSelected =
+                          controller.selectedStudents.contains(s.id);
 
-              return Container(
-                margin:
-                    const EdgeInsets.only(bottom: 16),
+                      return GestureDetector(
+                        onTap: () {
+                          controller.toggleSelection(s.id!);
+                        },
 
-                padding: const EdgeInsets.all(18),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 12),
 
-                decoration: BoxDecoration(
-                  color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? Colors.blue.shade50
+                                : Colors.white,
 
-                  borderRadius:
-                      BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(16),
 
-                  boxShadow: [
-                    BoxShadow(
-                      color:
-                          Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.blue
+                                  : Colors.transparent,
+                            ),
 
-                child: width < 700
-                    ? _mobileCard(
-                        context,
-                        classId,
-                        className,
-                      )
-                    : _desktopCard(
-                        context,
-                        classId,
-                        className,
-                      ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                              )
+                            ],
+                          ),
 
-  /// ======================================================
-  /// MOBILE CARD
-  /// ======================================================
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              child: Text(
+                                s.rollNumber?.toString() ?? "-",
+                              ),
+                            ),
 
-  Widget _mobileCard(
-    BuildContext context,
-    String classId,
-    String className,
-  ) {
-    return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+                            title: Text(s.fullName),
 
-      children: [
-        _classHeader(className),
+                            subtitle:
+                                Text("Class: ${s.displayClass}"),
 
-        const SizedBox(height: 18),
-
-        SizedBox(
-          width: double.infinity,
-
-          child: ElevatedButton.icon(
-            onPressed: () {
-              _showPromoteDialog(
-                context,
-                className,
-              );
-            },
-
-            icon: const Icon(Icons.upgrade),
-
-            label: const Text(
-              "Promote Class",
+                            trailing: Icon(
+                              isSelected
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
+                              color: isSelected
+                                  ? Colors.blue
+                                  : Colors.grey,
+                            ),
+                          ),
+                        ),
+                      );
+                    });
+                  },
+                );
+              },
             ),
           ),
-        ),
 
-        const SizedBox(height: 10),
-
-        SizedBox(
-          width: double.infinity,
-
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-
-            onPressed: () {
-              _showDeleteDialog(
-                classId,
-                className,
-              );
-            },
-
-            icon: const Icon(Icons.delete),
-
-            label: const Text(
-              "Delete Class",
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// ======================================================
-  /// DESKTOP CARD
-  /// ======================================================
-
-  Widget _desktopCard(
-    BuildContext context,
-    String classId,
-    String className,
-  ) {
-    return Row(
-      children: [
-        Expanded(
-          child: _classHeader(className),
-        ),
-
-        ElevatedButton.icon(
-          onPressed: () {
-            _showPromoteDialog(
-              context,
-              className,
-            );
-          },
-
-          icon: const Icon(Icons.upgrade),
-
-          label: const Text("Promote"),
-        ),
-
-        const SizedBox(width: 12),
-
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-          ),
-
-          onPressed: () {
-            _showDeleteDialog(
-              classId,
-              className,
-            );
-          },
-
-          icon: const Icon(Icons.delete),
-
-          label: const Text("Delete"),
-        ),
-      ],
-    );
-  }
-
-  /// ======================================================
-  /// CLASS HEADER
-  /// ======================================================
-
-  Widget _classHeader(String className) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-
-          decoration: BoxDecoration(
-            color: Colors.blue.shade50,
-
-            borderRadius:
-                BorderRadius.circular(16),
-          ),
-
-          child: Icon(
-            Icons.school,
-            color: Colors.blue.shade700,
-          ),
-        ),
-
-        const SizedBox(width: 14),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-
-            children: [
-              Text(
-                className,
-
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 4),
-
-              const Text(
-                "Manage class promotion",
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// ======================================================
-  /// PROMOTE DIALOG
-  /// ======================================================
-
-  void _showPromoteDialog(
-  BuildContext context,
-  String currentClass,
-) {
-  String? selectedClass;
-
-  Get.dialog(
-    AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-
-      title: const Text(
-        "Promote Class",
-      ),
-
-      content: StreamBuilder<
-          QuerySnapshot<Map<String, dynamic>>>(
-        stream: controller.getAllClasses(),
-
-        builder: (context, snapshot) {
-
-          if (!snapshot.hasData) {
-            return const SizedBox(
-              height: 70,
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            );
-          }
-
-          final classes = snapshot.data!.docs;
-
-          return DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              labelText: "Select Next Class",
-
-              border: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(12),
-              ),
-            ),
-
-            items: classes.map((doc) {
-
-              final data = doc.data();
-
-              final className =
-                  "${data['name']}-${data['section']}";
-
-              return DropdownMenuItem<String>(
-                value: className,
-                child: Text(className),
-              );
-            }).toList(),
-
-            onChanged: (v) {
-              selectedClass = v;
-            },
-          );
-        },
-      ),
-
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(),
-          child: const Text("Cancel"),
-        ),
-
-        ElevatedButton(
-          onPressed: () async {
-
-            if (selectedClass == null) {
-              Get.snackbar(
-                "Error",
-                "Please select class",
-              );
-              return;
+          /// ================= ACTION BAR =================
+          Obx(() {
+            if (controller.selectedStudents.isEmpty) {
+              return const SizedBox();
             }
 
-            Get.back();
+            return Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                  )
+                ],
+              ),
 
-            await controller.promoteClass(
-              currentClass: currentClass,
-              nextClass: selectedClass!,
+              child: Row(
+                children: [
+                  Text(
+                    "${controller.selectedStudents.length} selected",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold),
+                  ),
+
+                  const Spacer(),
+
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      _showPromoteDialog(context, controller);
+                    },
+                    icon: const Icon(Icons.upgrade),
+                    label: const Text("Promote"),
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                    ),
+                    onPressed: controller.deleteSelected,
+                    icon: const Icon(Icons.delete),
+                    label: const Text("Delete"),
+                  ),
+                ],
+              ),
             );
-          },
+          }),
+        ],
+      ),
+    );
+  }
 
-          child: const Text("Promote"),
-        ),
-      ],
-    ),
-  );
-}
-
-  /// ======================================================
-  /// DELETE DIALOG
-  /// ======================================================
-
-  void _showDeleteDialog(
-    String classId,
-    String className,
+  /// ================= PROMOTE DIALOG =================
+  void _showPromoteDialog(
+      BuildContext context,
+      ClassPromotionController controller,
   ) {
+    String? nextClass;
+
     Get.dialog(
       AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(20),
-        ),
+        title: const Text("Select Next Class"),
 
-        title: const Text(
-          "Delete Class",
-        ),
+        content: StreamBuilder(
+          stream: FirebaseFirestore.instance
+              .collection('classes')
+              .snapshots(),
 
-        content: Text(
-          "Delete $className and all students?",
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const CircularProgressIndicator();
+            }
+
+            final classes = snapshot.data!.docs;
+
+            return DropdownButton<String>(
+              value: nextClass,
+              isExpanded: true,
+
+              items: classes
+                  .map<DropdownMenuItem<String>>((doc) {
+                final data = doc.data();
+
+                final String name = data['name'] ?? '';
+
+                return DropdownMenuItem<String>(
+                  value: name,
+                  child: Text(name),
+                );
+              }).toList(),
+
+              onChanged: (v) => nextClass = v,
+            );
+          },
         ),
 
         actions: [
@@ -411,20 +234,13 @@ Stream<QuerySnapshot<Map<String, dynamic>>> getAllClasses() {
           ),
 
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-
-            onPressed: () async {
-              Get.back();
-
-              await controller.deleteClass(
-                classId: classId,
-                className: className,
-              );
+            onPressed: () {
+              if (nextClass != null) {
+                Get.back();
+                controller.promoteSelected(nextClass!);
+              }
             },
-
-            child: const Text("Delete"),
+            child: const Text("Promote"),
           ),
         ],
       ),

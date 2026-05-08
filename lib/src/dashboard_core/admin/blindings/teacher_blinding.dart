@@ -1,4 +1,6 @@
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/class_promotion_controller.dart';
+import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/student_fee_setup_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/attendence&profile_teacher_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
@@ -18,6 +20,14 @@ class TeacherBinding extends Bindings {
      Get.lazyPut<StudentFeeSetupController>(
       () => StudentFeeSetupController(),
       fenix: true,
+    );
+
+      Get.lazyPut(
+      () => StudentController(),
+    );
+
+    Get.lazyPut(
+      () => ClassPromotionController(),
     );
   }
 

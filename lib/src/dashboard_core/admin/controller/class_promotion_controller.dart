@@ -1,102 +1,99 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
 import 'package:get/get.dart';
 
 class ClassPromotionController extends GetxController {
-
-  final FirebaseFirestore _db =
-      FirebaseFirestore.instance;
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   var isLoading = false.obs;
 
-  /// EXISTING METHOD
-  Stream<QuerySnapshot<Map<String, dynamic>>> getClasses() {
-    return _db.collection('classes').snapshots();
+  /// SELECTED STUDENTS
+  var selectedStudents = <String>{}.obs;
+
+  void toggleSelection(String id) {
+    if (selectedStudents.contains(id)) {
+      selectedStudents.remove(id);
+    } else {
+      selectedStudents.add(id);
+    }
   }
 
-  /// ADD THIS METHOD
-  Stream<QuerySnapshot<Map<String, dynamic>>> getAllClasses() {
-    return _db.collection('classes').snapshots();
+  void clearSelection() {
+    selectedStudents.clear();
   }
 
-  /// ======================================================
-  /// PROMOTE CLASS
-  /// ======================================================
+  /// STREAM STUDENTS
+  Stream<List<StudentModel>> getStudentsByClassId(String classId) {
+    return _db
+        .collection('students')
+        .where('classId', isEqualTo: classId.trim())
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs
+          .map((doc) => StudentModel.fromMap(doc.id, doc.data()))
+          .toList();
+    });
+  }
 
-  Future<void> promoteClass({
-    required String currentClass,
-    required String nextClass,
-  }) async {
+  /// PROMOTE SELECTED
+  Future<void> promoteSelected(String nextClass) async {
     try {
       isLoading.value = true;
 
-      final students = await _db
-          .collection('students')
-          .where('className', isEqualTo: currentClass)
-          .get();
+      if (selectedStudents.isEmpty) {
+        Get.snackbar("Error", "No students selected");
+        return;
+      }
 
       WriteBatch batch = _db.batch();
+      int roll = 1;
 
-      for (var doc in students.docs) {
-        batch.update(doc.reference, {
-          "className": nextClass,
+      for (String id in selectedStudents) {
+        final ref = _db.collection('students').doc(id);
+
+        batch.update(ref, {
+          "classId": nextClass.trim(),
+          "rollNo": roll,
         });
+
+        roll++;
       }
 
       await batch.commit();
+      selectedStudents.clear();
 
-      Get.snackbar(
-        "Success",
-        "$currentClass promoted to $nextClass",
-      );
+      Get.snackbar("Success", "Students promoted");
+
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        e.toString(),
-      );
+      Get.snackbar("Error", e.toString());
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// ======================================================
-  /// DELETE CLASS + ALL STUDENTS
-  /// ======================================================
-
-  Future<void> deleteClass({
-    required String classId,
-    required String className,
-  }) async {
+  /// DELETE SELECTED
+  Future<void> deleteSelected() async {
     try {
       isLoading.value = true;
 
-      final students = await _db
-          .collection('students')
-          .where('className', isEqualTo: className)
-          .get();
+      if (selectedStudents.isEmpty) {
+        Get.snackbar("Error", "No students selected");
+        return;
+      }
 
       WriteBatch batch = _db.batch();
 
-      /// DELETE STUDENTS
-      for (var doc in students.docs) {
-        batch.delete(doc.reference);
+      for (String id in selectedStudents) {
+        batch.delete(_db.collection('students').doc(id));
       }
 
-      /// DELETE CLASS
-      batch.delete(
-        _db.collection('classes').doc(classId),
-      );
-
       await batch.commit();
+      selectedStudents.clear();
 
-      Get.snackbar(
-        "Deleted",
-        "$className deleted successfully",
-      );
+      Get.snackbar("Success", "Students deleted");
+
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        e.toString(),
-      );
+      Get.snackbar("Error", e.toString());
     } finally {
       isLoading.value = false;
     }

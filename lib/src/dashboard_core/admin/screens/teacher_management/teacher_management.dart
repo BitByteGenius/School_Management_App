@@ -31,9 +31,11 @@ class TeacherManagementScreen extends StatelessWidget {
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
-        title: const Text(
-          "Teachers",
-          style: TextStyle(color: Colors.black),
+        title: Center( 
+          child: const Text(
+            "Teachers",
+            style: TextStyle(color: Colors.black,fontWeight: FontWeight.bold),
+          ),
         ),
       ),
 
@@ -175,11 +177,18 @@ class TeacherManagementScreen extends StatelessWidget {
               ),
 
               /// CLASS COUNT
+              // if (t.assignedClasses.isNotEmpty)
               InkWell(
                   borderRadius: BorderRadius.circular(25),
-                  onTap: () {
-                    _showClassesSheet(context, t.assignedClasses);
-                  },
+                 onTap: () {
+
+                  //print(t.assignedClasses);
+
+                  _showClassesSheet(
+                      context,
+                   t.assignedClasses,
+                 );
+                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -210,7 +219,7 @@ class TeacherManagementScreen extends StatelessWidget {
                         const SizedBox(width: 6),
               
                         Text(
-                          "${t.assignedClasses.length}",
+                          "${t.assignedClasses.isEmpty ? 0 : t.assignedClasses.length}",
                           style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,

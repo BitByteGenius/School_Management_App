@@ -63,9 +63,9 @@ class TeacherModel {
       profileImage: map["profileImage"],
       isActive: map["isActive"] ?? true,
 
-      assignedClasses: List<String>.from(
-        map["assignedClasses"] ?? [],
-      ),
+       assignedClasses: List<String>.from(
+      map["assignedClasses"] ?? [],
+    ),
 
       schedules: (map["schedules"] as List? ?? [])
           .map((e) => TeacherSchedule.fromMap(

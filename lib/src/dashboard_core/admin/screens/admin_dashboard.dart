@@ -1,8 +1,8 @@
 import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
-import 'package:esc/src/dashboard_core/admin/screens/class_promotion_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/notice_screen/send_notice_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/student_management.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_management.dart';
+import 'package:esc/src/dashboard_core/admin/screens/widget/promotion_class.dart';
 import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
@@ -99,7 +99,7 @@ class AdminDashboard extends StatelessWidget {
                          icon:Icons.upgrade, 
                          color: Colors.purple,
                          onTap: () {
-                         Get.to(()=> ClassPromotionScreen());
+                         showClassPicker(context);
                          },),
                          ]),     
 
@@ -284,3 +284,5 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 }
+
+

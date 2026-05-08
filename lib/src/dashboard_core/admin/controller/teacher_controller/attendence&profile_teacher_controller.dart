@@ -32,16 +32,26 @@ class AddEditTeacherController extends GetxController {
 
   // ================= SET DATA =================
   void setTeacher(TeacherModel? teacher) {
-    if (teacher == null) return;
 
-    fullNameCtrl.text = teacher.fullName;
-    phoneCtrl.text = teacher.phone ?? "";
-    emailCtrl.text = teacher.email ?? "";
+  if (teacher == null) return;
 
-    selectedSubjectId.value = teacher.subjectId;
-    assignedClasses.assignAll(teacher.assignedClasses);
-    isActive.value = teacher.isActive;
-  }
+  fullNameCtrl.text = teacher.fullName;
+  phoneCtrl.text = teacher.phone ?? "";
+  emailCtrl.text = teacher.email ?? "";
+
+  selectedSubjectId.value =
+      teacher.subjectId ?? '';
+
+  assignedClasses.assignAll(
+    teacher.assignedClasses,
+  );
+
+  schedules.assignAll(
+    teacher.schedules,
+  );
+
+  isActive.value = teacher.isActive;
+}
 
   // ================= ADD SCHEDULE =================
   void addSchedule() {
@@ -72,10 +82,17 @@ class AddEditTeacherController extends GetxController {
     final docRef = isNew
     ? _db.collection("teachers").doc()
     : _db.collection("teachers").doc(old.id);
+
+    final updatedAssignedClasses = schedules
+    .map((e) => e.className)
+    .toSet()
+    .toList();
     
     final id = docRef.id;
 
     String? imageUrl = old?.profileImage;
+
+    
       // ================= IMAGE UPLOAD =================
       if (imageFile.value != null) {
         final ref = FirebaseStorage.instance
@@ -95,7 +112,8 @@ class AddEditTeacherController extends GetxController {
 
         // OLD SYSTEM (KEEP FOR COMPATIBILITY)
         "subjectId": selectedSubjectId.value ?? "",
-        "assignedClasses": assignedClasses,
+        "assignedClasses": updatedAssignedClasses,
+
 
         // NEW SYSTEM
         "schedules": schedules.map((e) => e.toMap()).toList(),

@@ -126,7 +126,9 @@ class TeacherAttendenceScreen extends StatelessWidget {
 
                     /// ✅ FIXED SUBJECT
                     Text(
-                      getSubjectName(t.subjectId!),
+                     t.subjectId == null || t.subjectId!.isEmpty
+                       ? "No Subject"
+                       : getSubjectName(t.subjectId!),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 13,

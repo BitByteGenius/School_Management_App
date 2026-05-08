@@ -63,7 +63,7 @@ class StudentModel {
 
       fullName: data['fullName'] ?? '',
 
-      rollNumber: data['rollNo'],
+      rollNumber: data['rollNo']?.toString(),
 
       classId: data['classId'],
 
