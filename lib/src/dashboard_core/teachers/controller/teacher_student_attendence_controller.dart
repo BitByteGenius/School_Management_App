@@ -219,18 +219,15 @@ class TeacherAttendanceController extends GetxController {
 
   /// ================= SUBMIT =================
 
-  Future<void> submitAttendance() async {
-
+Future<void> submitAttendance() async {
   try {
-
     isLoading.value = true;
 
     final teacher = _auth.currentUser;
 
     if (teacher == null) return;
 
-    final today =
-        _format(DateTime.now());
+    final today = _format(DateTime.now());
 
     /// =========================================
     /// DUPLICATE CHECK
@@ -239,14 +236,12 @@ class TeacherAttendanceController extends GetxController {
     final existing = await _db
         .collection('student_attendance')
         .where(
-          'class_name',
-          isEqualTo:
-              selectedClassName.value,
+          'className',
+          isEqualTo: selectedClassName.value,
         )
         .where(
           'period',
-          isEqualTo:
-              selectedPeriod.value,
+          isEqualTo: selectedPeriod.value,
         )
         .where(
           'date',
@@ -255,7 +250,6 @@ class TeacherAttendanceController extends GetxController {
         .get();
 
     if (existing.docs.isNotEmpty) {
-
       Get.snackbar(
         "Already Submitted",
         "Attendance already taken for this period",
@@ -278,59 +272,35 @@ class TeacherAttendanceController extends GetxController {
 
       batch.set(doc, {
 
-        /// ================= STUDENT =================
+        "studentId": s['id'],
 
-        "student_id": s['id'],
+        "studentName": s['name'],
 
-        "student_name":
-            s['name'],
+        "rollNo": s['rollNo'],
 
-        "roll_no":
-            s['rollNo'],
+        "classId": selectedClassId.value,
 
-        /// ================= CLASS =================
+        "className": selectedClassName.value,
 
-        "class_id":
-            selectedClassId.value,
+        "teacherId": teacher.uid,
 
-        "class_name":
-            selectedClassName.value,
+        "teacherName": teacherName.value,
 
-        /// ================= TEACHER =================
+        "period": selectedPeriod.value,
 
-        "teacher_id":
-            teacher.uid,
-
-        "teacher_name":
-            teacherName.value,
-
-        /// ================= PERIOD =================
-
-        "period":
-            selectedPeriod.value,
-
-        /// ================= SUBJECT =================
-
-        "subject":
-            selectedSubject.value,
-
-        /// ================= DATE =================
+        "subject": selectedSubject.value,
 
         "date": today,
 
-        /// ================= STATUS =================
-
         "status":
-            attendanceStatus[s['id']] ??
-                "present",
-
-        /// ================= TIMESTAMP =================
+            attendanceStatus[s['id']] ?? "present",
 
         "created_at":
             FieldValue.serverTimestamp(),
       });
     }
 
+    /// IMPORTANT
     await batch.commit();
 
     Get.snackbar(
@@ -365,11 +335,9 @@ class TeacherAttendanceController extends GetxController {
       final end = DateTime(now.year, now.month + 1, 0);
 
       final snapshot = await _db
-          .collection(
-            'student_attendance',
-          )
+          .collection('student_attendance')
           .where(
-            'classId',
+            'class_id',
             isEqualTo: classId,
           )
           .where(
@@ -397,6 +365,8 @@ class TeacherAttendanceController extends GetxController {
         "absent": total - present,
       };
     } catch (e) {
+      print("Monthly Report Error : $e");
+
       return {
         "present": 0,
         "absent": 0,
@@ -404,182 +374,238 @@ class TeacherAttendanceController extends GetxController {
     }
   }
 
-  Future<void> loadMonthlyReport() async {
-    if (selectedClassId.value.isEmpty) return;
-
-    monthlyReport.value = await getMonthlyReport(
-      selectedClassId.value,
-    );
-  }
-
   /// ================= PDF =================
 
-  Future<void> generateMonthlyPdf(String classId) async {
-    try {
-      isPdfLoading.value = true;
+ /// ================= PDF =================
 
-      final pdf = pw.Document();
+Future<void> generateMonthlyPdf(String classId) async {
+  try {
+    isPdfLoading.value = true;
 
-      final now = DateTime.now();
+    final pdf = pw.Document();
 
-      final start = DateTime(now.year, now.month, 1);
+    final now = DateTime.now();
 
-      final end = DateTime(now.year, now.month + 1, 0);
+    final start = DateTime(
+      now.year,
+      now.month,
+      1,
+    );
 
-      /// FETCH ATTENDANCE
-      final attendanceSnap = await _db
-          .collection('student_attendence')
-          .where('class_id', isEqualTo: classId)
-          .where(
-            'date',
-            isGreaterThanOrEqualTo: _format(start),
-          )
-          .where(
-            'date',
-            isLessThanOrEqualTo: _format(end),
-          )
-          .get();
+    final end = DateTime(
+      now.year,
+      now.month + 1,
+      0,
+    );
 
-      /// FETCH STUDENTS
-      final studentSnap = await _db
-          .collection('students')
-          .where('classId', isEqualTo: classId)
-          .get();
+    /// ================= FETCH ATTENDANCE =================
 
-      Map<String, String> studentNames = {};
+    final attendanceSnap = await _db
+        .collection('student_attendance')
+        .where(
+          'classId', // ✅ FIXED
+          isEqualTo: classId,
+        )
+        .where(
+          'date',
+          isGreaterThanOrEqualTo: _format(start),
+        )
+        .where(
+          'date',
+          isLessThanOrEqualTo: _format(end),
+        )
+        .get();
 
-      for (var s in studentSnap.docs) {
-        studentNames[s.id] = s['fullName'] ?? "Unknown";
+    if (attendanceSnap.docs.isEmpty) {
+      Get.snackbar(
+        "No Data",
+        "No attendance found for this month",
+      );
+
+      return;
+    }
+
+    /// ================= TOTAL =================
+
+    int totalPresent = 0;
+    int totalAbsent = 0;
+
+    for (var doc in attendanceSnap.docs) {
+      final data = doc.data();
+
+      if (data['status'] == "present") {
+        totalPresent++;
+      } else {
+        totalAbsent++;
       }
+    }
 
-      /// GROUP DATA
-      Map<String, List<Map<String, dynamic>>> grouped = {};
+    /// ================= PDF PAGE =================
 
-      for (var doc in attendanceSnap.docs) {
-        final data = doc.data();
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
 
-        final studentId = data['student_id'] ?? '';
+        build: (context) => [
 
-        grouped.putIfAbsent(studentId, () => []);
+          /// ================= TITLE =================
 
-        grouped[studentId]!.add(data);
-      }
-
-      /// TOTAL STATS
-      int totalPresent = 0;
-      int totalAbsent = 0;
-
-      for (var doc in attendanceSnap.docs) {
-        if (doc['status'] == "present") {
-          totalPresent++;
-        } else {
-          totalAbsent++;
-        }
-      }
-
-      pdf.addPage(
-        pw.MultiPage(
-          pageFormat: PdfPageFormat.a4,
-          build: (context) => [
-            /// HEADER
-            pw.Text(
+          pw.Center(
+            child: pw.Text(
               "Monthly Attendance Report",
               style: pw.TextStyle(
                 fontSize: 24,
                 fontWeight: pw.FontWeight.bold,
               ),
             ),
+          ),
 
-            pw.SizedBox(height: 8),
+          pw.SizedBox(height: 20),
 
-            pw.Text(
-              "Class : $classId",
+          /// ================= INFO =================
+
+          pw.Text(
+            "Class : $classId",
+            style: pw.TextStyle(
+              fontSize: 16,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.Text(
+            "Month : ${now.month}-${now.year}",
+            style: const pw.TextStyle(
+              fontSize: 16,
+            ),
+          ),
+
+          pw.Text(
+            "Generated On : ${DateTime.now()}",
+          ),
+
+          pw.SizedBox(height: 20),
+
+          /// ================= SUMMARY =================
+
+          pw.Container(
+            padding: const pw.EdgeInsets.all(14),
+
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(),
             ),
 
-            pw.Text(
-              "Month : ${now.month}-${now.year}",
-            ),
+            child: pw.Row(
+              mainAxisAlignment:
+                  pw.MainAxisAlignment.spaceAround,
 
-            pw.Text(
-              "Generated : ${DateTime.now()}",
-            ),
+              children: [
 
-            pw.SizedBox(height: 20),
+                pw.Column(
+                  children: [
 
-            /// SUMMARY
-            pw.Container(
-              padding: const pw.EdgeInsets.all(12),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(),
-              ),
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
-                children: [
-                  pw.Column(
-                    children: [
-                      pw.Text(
-                        "$totalPresent",
-                        style: pw.TextStyle(
-                          fontSize: 18,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
+                    pw.Text(
+                      "$totalPresent",
+                      style: pw.TextStyle(
+                        fontSize: 20,
+                        fontWeight:
+                            pw.FontWeight.bold,
                       ),
-                      pw.Text("Present"),
-                    ],
-                  ),
-                  pw.Column(
-                    children: [
-                      pw.Text(
-                        "$totalAbsent",
-                        style: pw.TextStyle(
-                          fontSize: 18,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
+                    ),
+
+                    pw.Text("Present"),
+                  ],
+                ),
+
+                pw.Column(
+                  children: [
+
+                    pw.Text(
+                      "$totalAbsent",
+                      style: pw.TextStyle(
+                        fontSize: 20,
+                        fontWeight:
+                            pw.FontWeight.bold,
                       ),
-                      pw.Text("Absent"),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+
+                    pw.Text("Absent"),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          pw.SizedBox(height: 25),
+
+          /// ================= TABLE =================
+
+          pw.Table.fromTextArray(
+            border: pw.TableBorder.all(),
+
+            headerStyle: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
             ),
 
-            pw.SizedBox(height: 20),
+            cellAlignment: pw.Alignment.centerLeft,
 
-            /// TABLE
-            pw.Table.fromTextArray(
-              border: pw.TableBorder.all(),
-              headers: ["Student", "Date", "Period", "Status", "Teacher"],
-              data: attendanceSnap.docs.map((e) {
-                final d = e.data();
+            headers: [
+              "Student",
+              "Roll",
+              "Date",
+              "Period",
+              "Subject",
+              "Status",
+              "Teacher",
+            ],
 
-                return [
-                  studentNames[d['student_id']] ?? "Unknown",
-                  d['date'] ?? "",
-                  d['period'] ?? "",
-                  d['status'] ?? "",
-                  d['teacher_name'] ?? "",
-                ];
-              }).toList(),
-            ),
-          ],
-        ),
-      );
+            data: attendanceSnap.docs.map((e) {
 
-      /// OPEN PDF SHEET
-      await Printing.layoutPdf(
-        onLayout: (format) async {
-          return pdf.save();
-        },
-      );
-    } catch (e) {
-      Get.snackbar(
-        "PDF Error",
-        e.toString(),
-      );
+              final d = e.data();
 
-      print("PDF ERROR : $e");
-    } finally {
-      isPdfLoading.value = false;
-    }
+              return [
+
+                d['studentName']?.toString() ?? "", // ✅ FIXED
+
+                d['rollNo']?.toString() ?? "", // ✅ FIXED
+
+                d['date']?.toString() ?? "",
+
+                d['period']?.toString() ?? "",
+
+                d['subject']?.toString() ?? "",
+
+                d['status']?.toString() ?? "",
+
+                d['teacherName']?.toString() ?? "", // ✅ FIXED
+              ];
+
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+
+    /// ================= OPEN PDF =================
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async {
+        return pdf.save();
+      },
+    );
+
+  } catch (e) {
+
+    print("PDF ERROR : $e");
+
+    Get.snackbar(
+      "PDF Error",
+      e.toString(),
+    );
+
+  } finally {
+
+    isPdfLoading.value = false;
   }
+
+}
 }

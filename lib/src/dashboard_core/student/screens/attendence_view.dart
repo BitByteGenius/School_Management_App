@@ -1,189 +1,599 @@
+/// =======================================================
+/// STUDENT ATTENDANCE SCREEN
+/// MONTHLY CALENDAR + PERIOD WISE
+/// =======================================================
+
 import 'package:esc/src/dashboard_core/student/controller/student_attendence_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
-class AttendenceView extends StatelessWidget {
-  AttendenceView({super.key});
+class StudentAttendanceScreen extends StatelessWidget {
+  StudentAttendanceScreen({super.key});
 
-  /// ✅ Initialize ONCE (not inside build)
-  final StudentAttendanceController controller =
-      Get.put(StudentAttendanceController(), permanent: true);
+  final c = Get.put(StudentAttendanceController());
 
   @override
   Widget build(BuildContext context) {
-  
-
     return Scaffold(
-      appBar: AppBar(
-        title: Center(child: const Text("Attendance",
-        style: TextStyle(fontWeight: FontWeight.bold),
-        )),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+      appBar: AppBar(title: Center(child: Text("My Attendance", style: TextStyle(fontWeight: FontWeight.bold),))),
+      backgroundColor: const Color(0xffF4F7FC),
+
+      body: SafeArea(
+        child: Obx(() {
+
+          if (c.isLoading.value) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          return Column(
+            children: [
+
+              /// ================= HEADER =================
+
+              //_header(),
+
+              /// ================= STATS =================
+
+              _statsSection(),
+
+              /// ================= MONTH BAR =================
+
+              _monthBar(),
+
+              /// ================= CALENDAR =================
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+
+                  child: Column(
+                    children: [
+
+                      _calendar(),
+
+                      const SizedBox(height: 20),
+
+                      /// ================= SELECTED DATE =================
+
+                      _selectedDateTitle(),
+
+                      const SizedBox(height: 14),
+
+                      _attendanceList(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// =======================================================
+/// HEADER
+/// =======================================================
+
+/*Widget _header() {
+
+  final c = Get.find<StudentAttendanceController>();
+
+  return Container(
+    width: double.infinity,
+
+    padding: const EdgeInsets.all(22),
+
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          Color(0xff3949AB),
+          Color(0xff5C6BC0),
+        ],
       ),
 
+      borderRadius: BorderRadius.only(
+        bottomLeft: Radius.circular(30),
+        bottomRight: Radius.circular(30),
+      ),
+    ),
 
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
 
-
-      body:  Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// HEADER
-            Obx(() {
-        final now = controller.currentMonth.value;
-      
-        return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back_ios, size: 16),
-              onPressed: controller.previousMonth,
-            ),
-            Text(
-              "${_monthName(now.month)} ${now.year}",
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            IconButton(
-              icon: const Icon(Icons.arrow_forward_ios, size: 16),
-              onPressed: controller.nextMonth,
-            ),
-          ],
-        ),
-        Row(
-          children: const [
-            _LegendDot(color: Colors.green, label: "Present"),
-            SizedBox(width: 8),
-            _LegendDot(color: Colors.red, label: "Absent"),
-          ],
-        )
-      ],
-        );
-      }),
-      
-            Obx(() {
-        if (controller.isLoading.value) {
-      return const Center(child: CircularProgressIndicator());
-        }
-      
-        /// ✅ Use reactive month
-        final now = controller.currentMonth.value;
-        final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-      
-        return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: daysInMonth,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-      ),
-      itemBuilder: (_, index) {
-        int day = index + 1;
-      
-        String date =
-            "${now.year}-${_two(now.month)}-${_two(day)}";
-      
-        String? status = controller.attendanceMap[date];
-      
-        Color color;
-        if (status == "present") {
-          color = Colors.green;
-        } else if (status == "absent") {
-          color = Colors.red;
-        } else {
-          color = Colors.grey.shade300;
-        }
-      
-        return Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
+
+        const Text(
+          "My Attendance",
+
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
           ),
-          child: Text(
-            "$day",
-            style: const TextStyle(
-              fontSize: 10,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+        ),
+
+        const SizedBox(height: 12),
+
+        Text(
+          c.studentName.value,
+
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        const SizedBox(height: 4),
+
+        Text(
+          c.className.value,
+
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 15,
+          ),
+        ),
+      ],
+    ),
+  );
+}*/
+
+/// =======================================================
+/// STATS
+/// =======================================================
+
+Widget _statsSection() {
+
+  final c = Get.find<StudentAttendanceController>();
+
+  return Padding(
+    padding: const EdgeInsets.all(16),
+
+    child: Row(
+      children: [
+
+        Expanded(
+          child: _statCard(
+            title: "Present",
+            value: c.totalPresent.value.toString(),
+            color: Colors.green,
+            icon: Icons.check_circle,
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        Expanded(
+          child: _statCard(
+            title: "Absent",
+            value: c.totalAbsent.value.toString(),
+            color: Colors.red,
+            icon: Icons.cancel,
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        Expanded(
+          child: _statCard(
+            title: "Percent",
+            value:
+                "${c.attendancePercentage.toStringAsFixed(1)}%",
+            color: Colors.indigo,
+            icon: Icons.bar_chart,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _statCard({
+  required String title,
+  required String value,
+  required Color color,
+  required IconData icon,
+}) {
+
+  return Container(
+    height: 120,
+
+    padding: const EdgeInsets.all(16),
+
+    decoration: BoxDecoration(
+      color: color,
+
+      borderRadius: BorderRadius.circular(22),
+    ),
+
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+
+      children: [
+
+        Icon(
+          icon,
+          color: Colors.white,
+        ),
+
+        const Spacer(),
+
+        Text(
+          value,
+
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        Text(
+          title,
+
+          style: const TextStyle(
+            color: Colors.white70,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// =======================================================
+/// MONTH BAR
+/// =======================================================
+
+Widget _monthBar() {
+
+  final c = Get.find<StudentAttendanceController>();
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: 16,
+    ),
+
+    child: Row(
+      mainAxisAlignment:
+          MainAxisAlignment.spaceBetween,
+
+      children: [
+
+        IconButton(
+          onPressed: c.previousMonth,
+
+          icon: const Icon(
+            Icons.arrow_back_ios,
+          ),
+        ),
+
+        Obx(() => Text(
+              DateFormat(
+                'MMMM yyyy',
+              ).format(
+                c.currentMonth.value,
+              ),
+
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            )),
+
+        IconButton(
+          onPressed: c.nextMonth,
+
+          icon: const Icon(
+            Icons.arrow_forward_ios,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// =======================================================
+/// CALENDAR
+/// =======================================================
+
+Widget _calendar() {
+
+  final c = Get.find<StudentAttendanceController>();
+
+  final now = c.currentMonth.value;
+
+  final daysInMonth =
+      DateTime(now.year, now.month + 1, 0).day;
+
+  return Container(
+    padding: const EdgeInsets.all(16),
+
+    decoration: BoxDecoration(
+      color: Colors.white,
+
+      borderRadius: BorderRadius.circular(24),
+
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.04),
+          blurRadius: 10,
+        ),
+      ],
+    ),
+
+    child: GridView.builder(
+      shrinkWrap: true,
+
+      physics: const NeverScrollableScrollPhysics(),
+
+      itemCount: daysInMonth,
+
+      gridDelegate:
+          const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 7,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+      ),
+
+      itemBuilder: (_, i) {
+
+        final day = i + 1;
+
+        final date = DateTime(
+          now.year,
+          now.month,
+          day,
+        );
+
+        final status =
+            c.getAttendanceStatus(date);
+
+        Color bg = Colors.grey.shade100;
+
+        Color text = Colors.black;
+
+        if (status == "present") {
+          bg = Colors.green;
+          text = Colors.white;
+        }
+
+        if (status == "absent") {
+          bg = Colors.red;
+          text = Colors.white;
+        }
+
+        final selected =
+            c.selectedDate.value.day == day &&
+                c.selectedDate.value.month ==
+                    now.month;
+
+        return GestureDetector(
+          onTap: () {
+            c.selectDate(date);
+          },
+
+          child: AnimatedContainer(
+            duration:
+                const Duration(milliseconds: 200),
+
+            decoration: BoxDecoration(
+              color: bg,
+
+              borderRadius:
+                  BorderRadius.circular(16),
+
+              border: selected
+                  ? Border.all(
+                      color: Colors.indigo,
+                      width: 3,
+                    )
+                  : null,
+            ),
+
+            child: Center(
+              child: Text(
+                day.toString(),
+
+                style: TextStyle(
+                  color: text,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         );
       },
-        );
-      }),
-      
-            const SizedBox(height: 16),
-      
-            /// 📊 ATTENDANCE %
-            Obx(() => Text(
-                  "Attendance: ${controller.attendancePercentage.value.toStringAsFixed(0)}%",
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                )),
-      
-            const SizedBox(height: 16),
-      
-            /// 💡 MOTIVATION
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                "Consistency is the key to excellence! Keep it up.",
-                style: TextStyle(fontSize: 12),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
-/// 🔹 Legend
-class _LegendDot extends StatelessWidget {
-  final Color color;
-  final String label;
+/// =======================================================
+/// SELECTED DATE TITLE
+/// =======================================================
 
-  const _LegendDot({required this.color, required this.label});
+Widget _selectedDateTitle() {
 
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
+  final c = Get.find<StudentAttendanceController>();
+
+  return Obx(() => Align(
+        alignment: Alignment.centerLeft,
+
+        child: Text(
+          "Attendance - ${DateFormat('dd MMM yyyy').format(c.selectedDate.value)}",
+
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 10))
-      ],
-    );
-  }
+      ));
 }
 
-/// 🔹 Helpers
-String _two(int n) => n.toString().padLeft(2, '0');
+/// =======================================================
+/// ATTENDANCE LIST
+/// =======================================================
 
-String _monthName(int m) {
-  const months = [
-    "", "January", "February", "March", "April", "May",
-    "June", "July", "August", "September", "October", "November", "December"
-  ];
-  return months[m];
+Widget _attendanceList() {
+
+  final c = Get.find<StudentAttendanceController>();
+
+  return Obx(() {
+
+    final records =
+        c.selectedDateAttendance;
+
+    if (records.isEmpty) {
+
+      return Container(
+        width: double.infinity,
+
+        padding: const EdgeInsets.all(30),
+
+        decoration: BoxDecoration(
+          color: Colors.white,
+
+          borderRadius:
+              BorderRadius.circular(24),
+        ),
+
+        child: const Center(
+          child: Text(
+            "No attendance found",
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+
+      physics:
+          const NeverScrollableScrollPhysics(),
+
+      itemCount: records.length,
+
+      itemBuilder: (_, i) {
+
+        final a = records[i];
+
+        final present =
+            a['status'] == "present";
+
+        return Container(
+          margin: const EdgeInsets.only(
+            bottom: 14,
+          ),
+
+          padding: const EdgeInsets.all(16),
+
+          decoration: BoxDecoration(
+            color: Colors.white,
+
+            borderRadius:
+                BorderRadius.circular(22),
+
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+
+          child: Row(
+            children: [
+
+              Container(
+                height: 55,
+                width: 55,
+
+                decoration: BoxDecoration(
+                  color: present
+                      ? Colors.green.withOpacity(0.1)
+                      : Colors.red.withOpacity(0.1),
+
+                  shape: BoxShape.circle,
+                ),
+
+                child: Icon(
+                  present
+                      ? Icons.check
+                      : Icons.close,
+
+                  color: present
+                      ? Colors.green
+                      : Colors.red,
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+
+                  children: [
+
+                    Text(
+                      a['subject'] ?? "",
+
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      "Period : ${a['period']}",
+                    ),
+
+                    Text(
+                      "Teacher : ${a['teacherName']}",
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+
+                decoration: BoxDecoration(
+                  color: present
+                      ? Colors.green
+                      : Colors.red,
+
+                  borderRadius:
+                      BorderRadius.circular(30),
+                ),
+
+                child: Text(
+                  present
+                      ? "Present"
+                      : "Absent",
+
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  });
 }

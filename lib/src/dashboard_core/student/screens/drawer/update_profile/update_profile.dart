@@ -1,44 +1,63 @@
-import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_edit_controller.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/student/controller/update_student_profile_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../models/admin_student.model.dart';
 
-class AddEditStudentScreen extends StatefulWidget {
-  final StudentModel? student;
-  final List<String> classes;
-
-  const AddEditStudentScreen({
-    super.key,
-    this.student,
-    required this.classes,
-  });
+class StudentProfileEditScreen extends StatefulWidget {
+  const StudentProfileEditScreen({super.key});
 
   @override
-  State<AddEditStudentScreen> createState() =>
-      _AddEditStudentScreenState();
+  State<StudentProfileEditScreen> createState() =>
+      _StudentProfileEditScreenState();
 }
 
-class _AddEditStudentScreenState
-    extends State<AddEditStudentScreen> {
+class _StudentProfileEditScreenState
+    extends State<StudentProfileEditScreen> {
   final controller = Get.put(AddEditStudentController());
   final classController = Get.find<ClassController>();
 
   @override
   void initState() {
     super.initState();
-    controller.setStudent(widget.student); // ✅ correct place
+    loadStudent();
+  }
+
+  // ================= LOAD STUDENT =================
+  Future<void> loadStudent() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+    final doc = await FirebaseFirestore.instance
+        .collection("students")
+        .doc(uid)
+        .get();
+
+    if (!doc.exists) return;
+
+    final data = doc.data()!;
+
+    controller.fullNameCtrl.text =
+        data["studentName"] ?? data["fullName"] ?? "";
+
+    controller.rollNumberCtrl.text =
+        data["rollNo"] ?? data["rollNumber"] ?? "";
+
+    controller.selectedClassId.value = data["classId"];
+    controller.selectedGender.value = data["gender"] ?? "Male";
+
+    controller.guardianNameCtrl.text = data["guardianName"] ?? "";
+    controller.guardianPhoneCtrl.text = data["guardianPhone"] ?? "";
+    controller.addressCtrl.text = data["address"] ?? "";
   }
 
   @override
   Widget build(BuildContext context) {
-    final student = widget.student;
-
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: Text(student == null ? "Add Student" : "Edit Student"),
+        title: const Text("My Profile"),
       ),
 
       body: SingleChildScrollView(
@@ -46,15 +65,12 @@ class _AddEditStudentScreenState
         child: Column(
           children: [
 
-            /// ✅ Avatar (FIXED)
+            /// ================= AVATAR (same style) =================
             Obx(() {
               ImageProvider? image;
 
               if (controller.imageFile.value != null) {
                 image = FileImage(controller.imageFile.value!);
-              } else if (student?.profileImage != null &&
-                  student!.profileImage!.isNotEmpty) {
-                image = NetworkImage(student.profileImage!);
               }
 
               return GestureDetector(
@@ -83,38 +99,44 @@ class _AddEditStudentScreenState
 
             const SizedBox(height: 16),
 
-            /// CLASS + ROLL
+            /// CLASS + ROLL (same UI layout)
             Row(
               children: [
+
+                /// CLASS
                 Expanded(
-                  child:Obx(() => DropdownButtonFormField<String>(
-                     value: controller.selectedClassId.value,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.school),
-                      hintText: 'Class',
-                      ),
-                       items: classController.classes.map((c) {
-                      return DropdownMenuItem(
-                          value: c.id, // ✅ FIX
-                        child: Text("${c.name} - ${c.section}"), // ✅ FIX
-                           );
-                         }).toList(),
-                        onChanged: (val) {
-                        controller.selectedClassId.value = val;
-                        },
-                      )),       
-                    ),
+                  child: Obx(() {
+  final className = classController.classes
+      .firstWhereOrNull(
+          (c) => c.id == controller.selectedClassId.value)
+      ?.name;
+
+  return InputDecorator(
+    decoration: const InputDecoration(
+      labelText: "Class",
+      prefixIcon: Icon(Icons.school),
+    ),
+    child: Text(
+      className != null ? className : "Not Assigned",
+      style: const TextStyle(fontSize: 16),
+    ),
+  );
+}),
+                ),
 
                 const SizedBox(width: 10),
 
+                /// ROLL NO
                 Expanded(
                   child: TextField(
-                    controller: controller.rollNumberCtrl,
-                    decoration: const InputDecoration(
-                      labelText: "Roll No",
-                      prefixIcon: Icon(Icons.numbers),
-                    ),
-                  ),
+  controller: controller.rollNumberCtrl,
+  readOnly: true,
+  enabled: false,
+  decoration: const InputDecoration(
+    labelText: "Roll No",
+    prefixIcon: Icon(Icons.numbers),
+  ),
+)
                 ),
               ],
             ),
@@ -124,6 +146,8 @@ class _AddEditStudentScreenState
             /// DOB + GENDER
             Row(
               children: [
+
+                /// DOB
                 Expanded(
                   child: TextField(
                     controller: controller.dobCtrl,
@@ -150,22 +174,25 @@ class _AddEditStudentScreenState
 
                 const SizedBox(width: 10),
 
+                /// GENDER
                 Expanded(
-                  child: Obx(() => DropdownButtonFormField(
-                        value: controller.selectedGender.value,
-                        decoration: const InputDecoration(
-                          labelText: "Gender",
-                          prefixIcon: Icon(Icons.people),
-                        ),
-                        items: ["Male", "Female", "Other"]
-                            .map((g) => DropdownMenuItem(
-                                  value: g,
-                                  child: Text(g),
-                                ))
-                            .toList(),
-                        onChanged: (val) =>
-                            controller.selectedGender.value = val!,
-                      )),
+                  child: Obx(
+                    () => DropdownButtonFormField(
+                      value: controller.selectedGender.value,
+                      decoration: const InputDecoration(
+                        labelText: "Gender",
+                        prefixIcon: Icon(Icons.people),
+                      ),
+                      items: ["Male", "Female", "Other"]
+                          .map((g) => DropdownMenuItem(
+                                value: g,
+                                child: Text(g),
+                              ))
+                          .toList(),
+                      onChanged: (val) =>
+                          controller.selectedGender.value = val!,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -205,26 +232,30 @@ class _AddEditStudentScreenState
             const SizedBox(height: 30),
 
             /// SAVE BUTTON
-            Obx(() => SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: controller.isLoading.value
-                        ? null
-                        : () => controller.saveStudent(student),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                    ),
-                    child: controller.isLoading.value
-                        ? const CircularProgressIndicator(
-                            color: Colors.white)
-                        : Text(
-                            student == null
-                                ? "Add Student"
-                                : "Update Student",
-                          ),
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : () {
+                          controller.saveStudent(
+                            oldStudent: null,
+                            isSelfEdit: true,
+                          );
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
                   ),
-                )),
+                  child: controller.isLoading.value
+                      ? const CircularProgressIndicator(
+                          color: Colors.white,
+                        )
+                      : const Text("Update Profile"),
+                ),
+              ),
+            ),
           ],
         ),
       ),

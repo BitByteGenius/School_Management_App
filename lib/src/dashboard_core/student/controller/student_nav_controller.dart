@@ -16,7 +16,7 @@ class StudentDashboardScreen extends StatelessWidget {
   final List<Widget> screens = [
     StudentDashboard(),
     const StudentShell(),
-     AttendenceView(),
+     StudentAttendanceScreen(),
     const FeesScreen(),
      NoticeScreen(),
   ];

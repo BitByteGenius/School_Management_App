@@ -1,7 +1,6 @@
 import 'package:esc/src/dashboard_core/admin/controller/class_controller.dart';
 import 'package:esc/src/dashboard_core/admin/controller/student_controller/add_student_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/admin_student.model.dart';
-import 'package:esc/src/dashboard_core/admin/screens/student_management/add_student.dart';
 import 'package:esc/src/dashboard_core/admin/screens/student_management/widget/student_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -156,12 +155,12 @@ class _StudentManagementScreenState extends State<StudentManagementScreen> {
            Get.to(() => StudentProfileScreen(student: student));
             }
 
-            else if (value == 'edit') {
-             Get.to(() => AddEditStudentScreen(
+            /*else if (value == 'edit') {
+             Get.to(() => (
                student: student,
               classes: controller.classes,
              ));
-             }
+             }*/
               else if (value == 'delete' && student.id != null) {
                 Get.defaultDialog(
                   title: "Delete",

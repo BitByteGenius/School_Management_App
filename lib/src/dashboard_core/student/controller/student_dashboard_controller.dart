@@ -36,36 +36,65 @@ class StudentDashboardController extends GetxController {
 
       final user = _auth.currentUser;
 
-      if (user == null) {
-        print("User not logged in");
-        return;
-      }
+      if (user == null) return;
 
       final userId = user.uid;
 
-      /// 👤 Student Info
+      /// ================= STUDENT =================
+
       final studentDoc =
           await _firestore.collection('students').doc(userId).get();
 
       if (studentDoc.exists) {
         final data = studentDoc.data()!;
 
-        studentName.value = data['name'] ?? '';
-        studentClass.value = data['class'] ?? '';
-        studentRollNumber.value = data['roll_no']?.toString() ?? '';
+        studentName.value = data['fullName'] ?? '';
+
+        studentClass.value = data['classId'] ?? '';
+
+        studentRollNumber.value = data['rollNo']?.toString() ?? '';
       }
 
+      /// ================= ATTENDANCE =================
 
-      /// 📚 Homework
+      final attendanceSnap = await _firestore
+          .collection(
+            'student_attendance',
+          )
+          .where(
+            'studentId',
+            isEqualTo: userId,
+          )
+          .get();
+
+      int present = 0;
+
+      for (var doc in attendanceSnap.docs) {
+        if (doc['status'] == "present") {
+          present++;
+        }
+      }
+
+      attendance.value = attendanceSnap.docs.isEmpty
+          ? 0
+          : (present / attendanceSnap.docs.length) * 100;
+
+      /// ================= HOMEWORK =================
+
       final hwSnap = await _firestore
-          .collection('homework')
-          .where('student_id', isEqualTo: userId)
-          .where('due_date', isGreaterThan: Timestamp.now())
+          .collection(
+            'homeworks',
+          )
+          .where(
+            'classId',
+            isEqualTo: studentClass.value,
+          )
           .get();
 
       pendingHomework.value = hwSnap.docs.length;
 
-      /// 💰 Fees
+      /// ================= FEES =================
+
       final feesSnap = await _firestore.collection('fees').doc(userId).get();
 
       if (feesSnap.exists) {
@@ -74,11 +103,13 @@ class StudentDashboardController extends GetxController {
         feesDue.value = 0;
       }
 
-      /// 🏆 Static (can be dynamic later)
       grade.value = "A+";
+
       rank.value = 3;
     } catch (e) {
-      print("Dashboard Error: $e");
+      print(
+        "Dashboard Error: $e",
+      );
     } finally {
       isLoading.value = false;
     }
