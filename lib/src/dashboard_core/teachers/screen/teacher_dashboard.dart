@@ -9,12 +9,14 @@ import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
 import 'package:esc/src/dashboard_core/common_widgets/teacher_schedule_card.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/teachers/controller/teacher_dashboard_controller.dart';
+import 'package:esc/src/dashboard_core/teachers/screen/send_homework/assigned_homework.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TeacherDashboardScreen extends StatelessWidget {
-  TeacherDashboardScreen({super.key});
+  TeacherDashboardScreen({super.key, });
+
 
   final c = Get.put(TeacherDashboardController());
 
@@ -85,10 +87,12 @@ class TeacherDashboardScreen extends StatelessWidget {
                     ),
 
                     StatTile(
-                      title: 'Homework',
-                      icon: Icons.book,
+                      title: 'Homework Assign',
+                      icon: Icons.assignment,
                       color: Colors.orange,
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(() => AssignHomeworkScreen());
+                      },
                     ),
 
                     StatTile(
