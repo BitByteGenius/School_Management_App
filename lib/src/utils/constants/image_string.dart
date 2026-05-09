@@ -24,12 +24,5 @@ class TImages {
   static const String tForgetPasswordImage =
       "assets/images/forget_password/forget-password.png";
 
-  //---DashBoard Image---
-  static const String tUserProfileImage = "assets/images/dashboard/1.png";
-  static const String tBookmark = "assets/images/dashboard/bookmark.png";
-  static const String tBannerImage1 = "assets/images/dashboard/BannerImage1.png";
-  static const String tBannerImage2 = "assets/images/dashboard/BannerImage2.png";
-  static const String tTopCourseImage1 = "assets/images/dashboard/flutter.png";
-  static const String tTopCourseImage2 = "";
 
 }

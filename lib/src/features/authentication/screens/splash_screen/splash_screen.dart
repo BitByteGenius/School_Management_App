@@ -34,6 +34,7 @@ class SplashScreen extends StatelessWidget {
           ),
 
           //---- App Name and Tagline ---
+
           TFadeInAnimation(
             durationInMs: 2000,
             animate: TAnimatePosition(
@@ -58,7 +59,7 @@ class SplashScreen extends StatelessWidget {
           ),
 
           //---- Splash Screen Image ----
-          TFadeInAnimation(
+          /*TFadeInAnimation(
             durationInMs: 2400,
             animate: TAnimatePosition(
               bottomBefore: 0,
@@ -67,7 +68,24 @@ class SplashScreen extends StatelessWidget {
             child: const Image(
               image: AssetImage(TImages.tSplashImage),
             ),
-          ),
+          ),*/
+
+            TFadeInAnimation(
+  durationInMs: 2400,
+  animate: TAnimatePosition(
+    topBefore: 300,
+    topAfter: 220,
+    leftBefore: 0,
+    leftAfter: 0,
+    rightBefore: 0,
+    rightAfter: 0,
+  ),
+  child: const Image(
+    image: AssetImage(TImages.tSplashImage),
+    width: 250,
+  ),
+),
+          
 
           //---- Green Circle ----
           TFadeInAnimation(
