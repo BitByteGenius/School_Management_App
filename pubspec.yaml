@@ -88,6 +88,7 @@ flutter:
     - assets/logo/
     - assets/images/forget_password/
     - assets/images/dashboard/
+    - assets/images/Burger.png
 
   fonts:
     - family: Poppins

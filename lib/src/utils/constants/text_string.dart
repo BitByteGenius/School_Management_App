@@ -4,9 +4,10 @@ class TText {
   static String tSignUp = "Sign Up";
 
 //---- App Text string----
-  static String tAppName = "Nepni";
-  static String tAppTagLine =
-      "Flutter is so easy to learn.\nSo let's get started.";
+  static String tAppName = "NEPNI NURSHING COLLEGE";
+  static String tAppTagLine = "Service, Discipline & Dedication";
+
+  ///\nSo let's get started.";
 
   //---- Onboarding Text String ----
   static String tOnBoardingTitle1 = "Build Awesome Apps";
@@ -23,7 +24,7 @@ class TText {
   static String tOnBoardingCounter3 = "3/3";
 
   //----- Welcome Screen Text String -----
-  static String tWelcomeTitle = "Welcome to Nepni";
+  static String tWelcomeTitle = "Welcome to NEPNI";
   static String tWelcomeSubTitle =
       "Your journey to building amazing Flutter apps starts here.";
 
@@ -78,11 +79,5 @@ class TText {
   static String tDashboardButton = " View All";
   static String tDashboardTopCourses = "Top Courses";
 
-  //----- Course Text----
-
-  static String tJavaScript = "Java Script";
-  static String tLesson = "10 Lessons";
-  static String tCrash = "Flutter Crash Course";
-  static String t3section = "3 Section";
-  static String tPrograming = "Programing Languages";
+ 
 }

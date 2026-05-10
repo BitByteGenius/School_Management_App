@@ -10,7 +10,7 @@ class SendNoticeScreen extends StatelessWidget {
   final titleController = TextEditingController();
   final contentController = TextEditingController();
 
-  final categories = ['general', 'important', 'academic', 'event'];
+  final categories = ['general', 'important','Exam', 'academic', 'event'];
   final targets = ['all', 'class'];
 
   @override
@@ -98,7 +98,7 @@ class SendNoticeScreen extends StatelessWidget {
                         ),
                         items: categories.map((c) {
                           return DropdownMenuItem(
-                            value: c,
+                                  value: c,
                             child: Text(c.toUpperCase()),
                           );
                         }).toList(),
@@ -147,7 +147,7 @@ class SendNoticeScreen extends StatelessWidget {
                             );
                           }).toList(),
                           onChanged: (val) {
-                            controller.selectedClass.value = null;
+                            controller.selectedClass.value = val;
                           },
                         ),
 

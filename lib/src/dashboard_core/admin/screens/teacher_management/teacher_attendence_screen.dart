@@ -5,7 +5,9 @@ import 'package:esc/src/dashboard_core/admin/controller/teacher_controller/teach
 import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';
 import 'package:esc/src/dashboard_core/admin/models/teacher_model.dart';
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_attendence_monthly_report.dart';
+import 'package:esc/src/dashboard_core/common_widgets/dashboard_back_wrapper.dart';
 import 'package:esc/src/dashboard_core/common_widgets/performance_card.dart';
+import 'package:esc/src/features/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,6 +17,8 @@ class TeacherAttendenceScreen extends StatelessWidget {
   final controller = Get.put(TeacherReportController());
   final attendanceController = Get.put(TeacherAttendencescreenController());
   final subjectController = Get.find<SubjectController>();
+  final authController = Get.find<AuthController>();
+
 
   // ================= SUBJECT HELPER =================
   String getSubjectName(String subjectId) {
@@ -40,42 +44,44 @@ class TeacherAttendenceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Center(child: const Text("Teacher Attendance", style: TextStyle(fontWeight: FontWeight.bold),)),
-      ),
-
-      body: StreamBuilder<List<TeacherModel>>(
-        stream: getTeachers(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final teachers = snapshot.data!;
-
-          return ListView(
-            padding: EdgeInsets.all(size.width < 600 ? 12 : 16),
-            children: [
-              ...teachers.map((t) => _attendanceCard(t, size)).toList(),
-
-              const SizedBox(height: 20),
-
-              PerformanceCard(
-                title: 'Monthly Attendance Report',
-                subtitle:
-                    'View detailed attendance insights for all teachers.',
-                onViewPressed: () {
-                  Get.to(() => TeacherMonthlyReportScreen());
-                },
-                onDownloadPressed: () async {
-                  await controller.fetchMonthlyReport();
-                  await controller.exportToPDF();
-                },
-              ),
-            ],
-          );
-        },
+    return DashboardBackWrapper(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Center(child: const Text("Teacher Attendance", style: TextStyle(fontWeight: FontWeight.bold),)),
+        ),
+      
+        body: StreamBuilder<List<TeacherModel>>(
+          stream: getTeachers(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+      
+            final teachers = snapshot.data!;
+      
+            return ListView(
+              padding: EdgeInsets.all(size.width < 600 ? 12 : 16),
+              children: [
+                ...teachers.map((t) => _attendanceCard(t, size)).toList(),
+      
+                const SizedBox(height: 20),
+      
+                PerformanceCard(
+                  title: 'Monthly Attendance Report',
+                  subtitle:
+                      'View detailed attendance insights for all teachers.',
+                  onViewPressed: () {
+                    Get.to(() => TeacherMonthlyReportScreen());
+                  },
+                  onDownloadPressed: () async {
+                    await controller.fetchMonthlyReport();
+                    await controller.exportToPDF();
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -53,7 +53,7 @@ class TeacherDashoardNavigation extends StatelessWidget {
         return TeacherDashboardScreen();
 
       case 1:
-        return const TravelScreen();
+        return  TravelScreen();
 
       case 2:
         return TeacherAttendanceScreen();

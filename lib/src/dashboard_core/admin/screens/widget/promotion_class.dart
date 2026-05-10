@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
+import 'package:esc/src/dashboard_core/blindings/teacher_blinding.dart';
 import 'package:esc/src/dashboard_core/admin/screens/class_promotion_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

@@ -1,11 +1,15 @@
+import 'package:esc/src/dashboard_core/common_widgets/dashboard_back_wrapper.dart';
 import 'package:esc/src/dashboard_core/common_widgets/performance_card.dart';
 import 'package:esc/src/dashboard_core/teachers/controller/teacher_student_attendence_controller.dart';
+import 'package:esc/src/features/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class TeacherAttendanceScreen extends StatelessWidget {
   TeacherAttendanceScreen({super.key});
+  final authController = Get.find<AuthController>();
+
 
   final c = Get.put(
     TeacherAttendanceController(),
@@ -18,141 +22,143 @@ class TeacherAttendanceScreen extends StatelessWidget {
 
     final isTablet = size.width > 700;
 
-    return Scaffold(
-      backgroundColor: const Color(0xffF5F7FB),
-
-      bottomNavigationBar:
-          _submitButton(isTablet),
-
-      body: SafeArea(
-        child: Obx(() {
-
-          if (c.isLoading.value) {
-
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-
-              await c.fetchStudents();
-            },
-
-            child: SingleChildScrollView(
-              physics:
-                  const AlwaysScrollableScrollPhysics(),
-
-              padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 24 : 16,
-                vertical: isTablet ? 20 : 12,
-              ),
-
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth:
-                        isTablet ? 950 : 600,
-                  ),
-
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-
-                    children: [
-
-                      /// HEADER
-                      _header(isTablet),
-
-                      const SizedBox(height: 20),
-
-                      /// HERO CARD
-                     // _teacherHeroCard(
-                       // isTablet,
-                     // ),
-
-                      const SizedBox(height: 22),
-
-                      /// CLASS + PERIOD
-                      isTablet
-                          ? Row(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment
-                                      .start,
-
-                              children: [
-
-                                Expanded(
-                                  child:
-                                      _classSelector(),
-                                ),
-
-                                const SizedBox(
-                                    width: 16),
-
-                                Expanded(
-                                  child:
-                                      _periodSelector(),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-
-                                _classSelector(),
-
-                                const SizedBox(
-                                    height: 16),
-
-                                _periodSelector(),
-                              ],
-                            ),
-
-                      const SizedBox(height: 20),
-
-                      /// STATS
-                      _statsSection(isTablet),
-
-                      const SizedBox(height: 20),
-
-                      /// ATTENDANCE LIST
-                      _attendanceList(
-                        isTablet,
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      /// REPORT
-                      PerformanceCard(
-                        title:
-                            "Monthly Attendance Report",
-
-                        subtitle:
-                            "Download attendance PDF report",
-
-                        onViewPressed: () {},
-
-                        onDownloadPressed: () {
-
-                          if (!c.isPdfLoading.value) {
-
-                            c.generateMonthlyPdf(
-                              c.selectedClassId
-                                  .value,
-                            );
-                          }
-                        },
-                      ),
-
-                      const SizedBox(height: 120),
-                    ],
+    return DashboardBackWrapper(
+      child: Scaffold(
+        backgroundColor: const Color(0xffF5F7FB),
+      
+        bottomNavigationBar:
+            _submitButton(isTablet),
+      
+        body: SafeArea(
+          child: Obx(() {
+      
+            if (c.isLoading.value) {
+      
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+      
+            return RefreshIndicator(
+              onRefresh: () async {
+      
+                await c.fetchStudents();
+              },
+      
+              child: SingleChildScrollView(
+                physics:
+                    const AlwaysScrollableScrollPhysics(),
+      
+                padding: EdgeInsets.symmetric(
+                  horizontal: isTablet ? 24 : 16,
+                  vertical: isTablet ? 20 : 12,
+                ),
+      
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth:
+                          isTablet ? 950 : 600,
+                    ),
+      
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+      
+                      children: [
+      
+                        /// HEADER
+                        _header(isTablet),
+      
+                        const SizedBox(height: 20),
+      
+                        /// HERO CARD
+                       // _teacherHeroCard(
+                         // isTablet,
+                       // ),
+      
+                        const SizedBox(height: 22),
+      
+                        /// CLASS + PERIOD
+                        isTablet
+                            ? Row(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment
+                                        .start,
+      
+                                children: [
+      
+                                  Expanded(
+                                    child:
+                                        _classSelector(),
+                                  ),
+      
+                                  const SizedBox(
+                                      width: 16),
+      
+                                  Expanded(
+                                    child:
+                                        _periodSelector(),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                children: [
+      
+                                  _classSelector(),
+      
+                                  const SizedBox(
+                                      height: 16),
+      
+                                  _periodSelector(),
+                                ],
+                              ),
+      
+                        const SizedBox(height: 20),
+      
+                        /// STATS
+                        _statsSection(isTablet),
+      
+                        const SizedBox(height: 20),
+      
+                        /// ATTENDANCE LIST
+                        _attendanceList(
+                          isTablet,
+                        ),
+      
+                        const SizedBox(height: 20),
+      
+                        /// REPORT
+                        PerformanceCard(
+                          title:
+                              "Monthly Attendance Report",
+      
+                          subtitle:
+                              "Download attendance PDF report",
+      
+                          onViewPressed: () {},
+      
+                          onDownloadPressed: () {
+      
+                            if (!c.isPdfLoading.value) {
+      
+                              c.generateMonthlyPdf(
+                                c.selectedClassId
+                                    .value,
+                              );
+                            }
+                          },
+                        ),
+      
+                        const SizedBox(height: 120),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
     );
   }

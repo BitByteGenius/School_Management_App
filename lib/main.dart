@@ -1,13 +1,17 @@
-import 'package:esc/src/dashboard_core/admin/blindings/teacher_blinding.dart';
+import 'package:esc/src/dashboard_core/blindings/teacher_blinding.dart';
+import 'package:esc/src/features/controllers/auth_controller.dart';
 import 'package:esc/src/routing/app_pages.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/get_navigation/get_navigation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+    Get.put(AuthController(), permanent: true);
+
   runApp(const MyApp());
 }
 

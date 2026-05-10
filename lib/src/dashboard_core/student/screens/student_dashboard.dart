@@ -186,7 +186,10 @@ class StudentDashboard extends StatelessWidget {
                           ),
                           StatTile(
                             title: "Tasks",
-                            //value: controller.stats['pendingTasks'].toString(),
+                            onTap: () {
+                        Get.to(() => (
+                        ));
+                      },
                             icon: Icons.pending_actions,
                             color: Colors.red,
                           ),

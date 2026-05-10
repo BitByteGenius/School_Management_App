@@ -1,6 +1,7 @@
 import 'package:esc/src/features/authentication/screens/forget_Password/forgot_phone_screen.dart';
 import 'package:esc/src/features/authentication/screens/signup/signup_screen.dart';
 import 'package:esc/src/features/controllers/auth_controller.dart';
+import 'package:esc/src/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,10 +23,15 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               children: [
 
-                const SizedBox(height: 60),
+                const SizedBox(height: 30),
 
                 // 🔷 LOGO / TITLE
-                const Icon(Icons.school, size: 80, color: Colors.blue),
+                //const Icon(Icons.school, size: 80, color: Colors.blue),
+                 Image.asset(
+             TImages.tLogoinImage,
+           width: 140,
+            height: 140,
+                 ),
                 const SizedBox(height: 10),
 
                 const Text(

@@ -1,3 +1,5 @@
+import 'package:esc/src/dashboard_core/common_widgets/dashboard_back_wrapper.dart';
+import 'package:esc/src/features/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
@@ -6,57 +8,55 @@ class AdminApprovalScreen extends StatelessWidget {
   AdminApprovalScreen({super.key});
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
-
-
-
-  
+  final authController = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
-
-      appBar: AppBar(
-        elevation: 0,
-        title: Center(child: const Text("User Approvals", style: TextStyle(fontWeight: FontWeight.bold),)),
-        centerTitle: true,
-        //backgroundColor: Colors.white,
-        //foregroundColor: Colors.black,
-      ),
-
-      body: StreamBuilder<QuerySnapshot>(
-        stream: db
-            .collection('users')
-            .where('status', isEqualTo: 'pending')
-            .snapshots(),
-        builder: (context, snapshot) {
-
-          /// 🔄 LOADING
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          /// ❌ EMPTY
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text(
-                "No pending approvals 🎉",
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
+    return DashboardBackWrapper(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F7FB),
+      
+        appBar: AppBar(
+          elevation: 0,
+          title: Center(child: const Text("User Approvals", style: TextStyle(fontWeight: FontWeight.bold),)),
+          centerTitle: true,
+          //backgroundColor: Colors.white,
+          //foregroundColor: Colors.black,
+        ),
+      
+        body: StreamBuilder<QuerySnapshot>(
+          stream: db
+              .collection('users')
+              .where('status', isEqualTo: 'pending')
+              .snapshots(),
+          builder: (context, snapshot) {
+      
+            /// 🔄 LOADING
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+      
+            /// ❌ EMPTY
+            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+              return const Center(
+                child: Text(
+                  "No pending approvals 🎉",
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+              );
+            }
+      
+            final users = snapshot.data!.docs;
+      
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: users.length,
+              itemBuilder: (context, i) {
+                return _userCard(users[i]);
+              },
             );
-          }
-
-          final users = snapshot.data!.docs;
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: users.length,
-            itemBuilder: (context, i) {
-              return _userCard(users[i]);
-            },
-          );
-        },
+          },
+        ),
       ),
     );
   }

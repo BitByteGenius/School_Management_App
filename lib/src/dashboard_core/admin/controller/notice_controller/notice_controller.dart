@@ -1,11 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
-import 'package:esc/src/dashboard_core/admin/models/notice_model.dart';
+
+import '../../models/notice_model.dart';
 
 class NoticeController extends GetxController {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db =
+      FirebaseFirestore.instance;
 
   var notices = <NoticeModel>[].obs;
+
   var isLoading = true.obs;
 
   var selectedCategory = 'All'.obs;
@@ -13,89 +16,73 @@ class NoticeController extends GetxController {
 
   var classList = <String>[].obs;
 
-  // 🔥 ROLE SYSTEM
-  String role = 'student';
-  String? classId = 'class_10A';
-
   @override
   void onInit() {
     super.onInit();
+
     fetchClasses();
     fetchNotices();
   }
 
-  // 🔥 CLASSES FROM FIREBASE
+  /// ================= FETCH CLASSES =================
+
   void fetchClasses() {
-    _db.collection('classes').snapshots().listen((snapshot) {
-      classList.value =
-          snapshot.docs.map((e) => e['name'].toString()).toList();
+    _db.collection("classes").snapshots().listen((
+      snapshot,
+    ) {
+      classList.value = snapshot.docs
+          .map((e) => e['name'].toString())
+          .toList();
     });
   }
 
-  // 🔥 NOTICES
+  /// ================= FETCH NOTICES =================
+
   void fetchNotices() {
     isLoading.value = true;
 
-    _db.collection('notices')
-        .orderBy('created_at', descending: true)
+    _db
+        .collection("notices")
+        .orderBy(
+          "createdAt",
+          descending: true,
+        )
         .snapshots()
         .listen((snapshot) {
-      notices.value =
-          snapshot.docs.map((e) => NoticeModel.fromFirestore(e)).toList();
+      notices.value = snapshot.docs
+          .map((e) => NoticeModel.fromFirestore(e))
+          .toList();
 
       isLoading.value = false;
     });
   }
 
-  // 🔥 FINAL FILTER LOGIC (FIXED)
+  /// ================= FILTER =================
+
   List<NoticeModel> get filteredNotices {
-  return notices.where((n) {
+    return notices.where((n) {
 
-    // 🔵 CATEGORY FILTER
-    if (selectedCategory.value != 'All' &&
-        n.category.toLowerCase() != selectedCategory.value.toLowerCase()) {
-      return false;
-    }
+      /// CATEGORY FILTER
 
-    // 🔵 ROLE FILTER (PRIMARY LOGIC)
-    if (role == 'admin' || role == 'teacher') {
-      // full access → continue to next filter
-    } else if (role == 'student') {
+      if (selectedCategory.value != 'All' &&
+          n.category.toLowerCase() !=
+              selectedCategory.value
+                  .toLowerCase()) {
+        return false;
+      }
 
-      if (n.targetType == 'all') return true;
+      /// CLASS FILTER
 
-      if (n.targetType == 'student') return true;
-
-      if (n.targetType == 'class') {
-        if (n.targetClassId == null) return true;
-
-        if (n.targetClassId != classId) {
-          return false;
+      if (selectedClass.value != 'All') {
+        if (n.targetType == "class") {
+          if (n.targetClassName !=
+              selectedClass.value) {
+            return false;
+          }
         }
       }
-    }
 
-    // 🔵 CLASS DROPDOWN FILTER (SECONDARY FILTER)
-    if (selectedClass.value != 'All') {
-
-  final selected = selectedClass.value.toLowerCase().trim();
-  final noticeClass = (n.targetClassId ?? '')
-      .toLowerCase()
-      .trim();
-
-  if (n.targetType == 'class') {
-
-    // 🔥 allow null class ONLY for old data
-    if (noticeClass.isEmpty) return true;
-
-    if (noticeClass != selected) {
-      return false;
-    }
+      return true;
+    }).toList();
   }
 }
-
-    return true; // 🔥 IMPORTANT FINAL RETURN
-  }).toList();
-}
-}
-

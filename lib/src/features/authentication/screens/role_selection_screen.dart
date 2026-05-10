@@ -38,8 +38,15 @@ class RoleSelectionScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const SizedBox(height: 80),
-            const Text("Welcome to Smart School",
+          const SizedBox(height: 80),
+            Image.asset(
+             'assets/images/Burger.png',
+           width: 140,
+            height: 140,
+           fit: BoxFit.cover,
+           ),
+           const SizedBox(height: 40),
+            const Text("Welcome to NEPNI",
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
 
             const SizedBox(height: 30),

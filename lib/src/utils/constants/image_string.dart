@@ -18,7 +18,7 @@ class TImages {
       "assets/images/welcome_images/Welcome-screen-image.png";
 
   //----LOGO IMAGE-----
-  static const String tGoogleLogoImage = "assets/logo/google-logo.png";
+  static const String tLogoinImage = "assets/images/welcome_images/login_image.png";
 
   //---Forget Pwasword---
   static const String tForgetPasswordImage =

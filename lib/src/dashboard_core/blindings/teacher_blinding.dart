@@ -17,18 +17,18 @@ class TeacherBinding extends Bindings {
       () => ClassController(),
       fenix: true,
     );
-     Get.lazyPut<StudentFeeSetupController>(
+    Get.lazyPut<StudentFeeSetupController>(
       () => StudentFeeSetupController(),
       fenix: true,
     );
 
-      Get.lazyPut(
+     Get.lazyPut<StudentController>(
       () => StudentController(),
+      fenix: true,
     );
 
     Get.lazyPut(
       () => ClassPromotionController(),
     );
   }
-
 }

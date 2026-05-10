@@ -11,6 +11,7 @@ import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/teachers/controller/teacher_dashboard_controller.dart';
 import 'package:esc/src/dashboard_core/teachers/screen/send_homework/assigned_homework.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
+import 'package:esc/src/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -213,9 +214,90 @@ class TeacherDashboardScreen extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
       children: [
+        GestureDetector(
+          onTap: () {
+
+              Get.dialog(
+
+                AlertDialog(
+
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(20),
+                  ),
+
+                  title: const Text(
+                    "Developer Contact",
+                  ),
+
+                  content: const Column(
+                    mainAxisSize: MainAxisSize.min,
+
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+
+                    children: [
+
+                      Row(
+                        children: [
+
+                          Icon(Icons.email),
+
+                          SizedBox(width: 10),
+
+                          Expanded(
+                            child: Text(
+                              "rahulsingh.resume02@gmail.com",
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      SizedBox(height: 15),
+
+                      Row(
+                        children: [
+
+                          Icon(Icons.phone),
+
+                          SizedBox(width: 10),
+
+                          Text("+91 6002515672"),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  actions: [
+
+                    TextButton(
+                      onPressed: () {
+                        Get.back();
+                      },
+
+                      child: const Text(
+                        "Close",
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          child: CircleAvatar(
+  radius: 24,
+  backgroundColor: AppColors.primaryContainer,
+  child: Padding(
+    padding: const EdgeInsets.all(6),
+    child: Image.asset(
+      TImages.tLogoinImage,
+      fit: BoxFit.contain,
+    ),
+  ),
+)
+        ),
         Obx(
           () => Text(
-            "Hello, ${c.teacherName.value} 👋",
+            "Welcome, ${c.teacherName.value}",
 
             style: const TextStyle(
               fontSize: 20,
@@ -244,14 +326,15 @@ class TeacherDashboardScreen extends StatelessWidget {
                   ),
 
                   ElevatedButton(
-                    onPressed: () {
-                      Get.back();
-
-                      Get.offAll(() => LoginScreen());
-                    },
-
-                    child: const Text("Logout"),
-                  ),
+  style: ElevatedButton.styleFrom(
+    backgroundColor: Colors.red,
+  ),
+  onPressed: () {
+    Get.back();
+    Get.offAll(() => LoginScreen());
+  },
+  child: const Text("Logout"),
+),
                 ],
               ),
             );
@@ -288,7 +371,7 @@ class TeacherDashboardScreen extends StatelessWidget {
           const SizedBox(height: 6),
 
           const Text(
-            "Your schedule is ready for today",
+            "Manage classes, homework, and schedules efficiently",
 
             style: TextStyle(
               color: Colors.white,

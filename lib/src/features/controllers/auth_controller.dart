@@ -275,4 +275,35 @@ class AuthController extends GetxController {
     await _auth.signOut();
     Get.offAllNamed('/login');
   }
+
+     //================Navigate to Daashboard==============
+
+  void navigateToDashboard() async {
+  final user = _auth.currentUser;
+
+  if (user == null) {
+    Get.offAllNamed('/login');
+    return;
+  }
+
+  final doc = await _db.collection('users').doc(user.uid).get();
+
+  if (!doc.exists) {
+    Get.offAllNamed('/login');
+    return;
+  }
+
+  final data = doc.data()!;
+  final role = data['role'];
+
+  if (role == 'admin') {
+    Get.offAll(() => AdminNavigationScreen());
+  } 
+  else if (role == 'teacher') {
+    Get.offAll(() => TeacherDashoardNavigation());
+  } 
+  else {
+    Get.offAll(() => StudentDashboardScreen());
+  }
+}
 }

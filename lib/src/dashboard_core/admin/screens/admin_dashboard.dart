@@ -6,6 +6,7 @@ import 'package:esc/src/dashboard_core/admin/screens/widget/promotion_class.dart
 import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
+import 'package:esc/src/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -129,12 +130,14 @@ class AdminDashboard extends StatelessWidget {
         children: [
           CircleAvatar(
             backgroundColor: AppColors.primaryContainer,
-            child: Icon(Icons.school, color: AppColors.primary),
+            child: Image.asset(
+              TImages.tLogoinImage
+            ) //Icon(Icons.school, color: AppColors.primary),
           ),
           const SizedBox(width: 10),
           Flexible(
             child: Text(
-              "The Scholastic Curator",
+              "Management Dashboard",
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.bold,

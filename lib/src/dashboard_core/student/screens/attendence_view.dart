@@ -3,7 +3,9 @@
 /// MONTHLY CALENDAR + PERIOD WISE
 /// =======================================================
 
+import 'package:esc/src/dashboard_core/common_widgets/dashboard_back_wrapper.dart';
 import 'package:esc/src/dashboard_core/student/controller/student_attendence_controller.dart';
+import 'package:esc/src/features/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -12,64 +14,68 @@ class StudentAttendanceScreen extends StatelessWidget {
   StudentAttendanceScreen({super.key});
 
   final c = Get.put(StudentAttendanceController());
+  final authController = Get.find<AuthController>();
+
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Center(child: Text("My Attendance", style: TextStyle(fontWeight: FontWeight.bold),))),
-      backgroundColor: const Color(0xffF4F7FC),
-
-      body: SafeArea(
-        child: Obx(() {
-
-          if (c.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          return Column(
-            children: [
-
-              /// ================= HEADER =================
-
-              //_header(),
-
-              /// ================= STATS =================
-
-              _statsSection(),
-
-              /// ================= MONTH BAR =================
-
-              _monthBar(),
-
-              /// ================= CALENDAR =================
-
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-
-                  child: Column(
-                    children: [
-
-                      _calendar(),
-
-                      const SizedBox(height: 20),
-
-                      /// ================= SELECTED DATE =================
-
-                      _selectedDateTitle(),
-
-                      const SizedBox(height: 14),
-
-                      _attendanceList(),
-                    ],
+    return DashboardBackWrapper(
+      child: Scaffold(
+        appBar: AppBar(title: Center(child: Text("My Attendance", style: TextStyle(fontWeight: FontWeight.bold),))),
+        backgroundColor: const Color(0xffF4F7FC),
+      
+        body: SafeArea(
+          child: Obx(() {
+      
+            if (c.isLoading.value) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+      
+            return Column(
+              children: [
+      
+                /// ================= HEADER =================
+      
+                //_header(),
+      
+                /// ================= STATS =================
+      
+                _statsSection(),
+      
+                /// ================= MONTH BAR =================
+      
+                _monthBar(),
+      
+                /// ================= CALENDAR =================
+      
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+      
+                    child: Column(
+                      children: [
+      
+                        _calendar(),
+      
+                        const SizedBox(height: 20),
+      
+                        /// ================= SELECTED DATE =================
+      
+                        _selectedDateTitle(),
+      
+                        const SizedBox(height: 14),
+      
+                        _attendanceList(),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        }),
+              ],
+            );
+          }),
+        ),
       ),
     );
   }

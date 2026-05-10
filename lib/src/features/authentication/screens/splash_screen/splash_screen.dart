@@ -38,21 +38,32 @@ class SplashScreen extends StatelessWidget {
           TFadeInAnimation(
             durationInMs: 2000,
             animate: TAnimatePosition(
-              topBefore: -30,
+              topBefore: 30,
               topAfter: 100,
-              leftBefore: -30,
-              leftAfter: 50,
+              leftBefore: 30,
+              leftAfter: 23,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   TText.tAppName,
-                  style: Theme.of(context).textTheme.headlineLarge,
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(  fontSize: 25,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+              color: Colors.black,
+              shadows: const [
+                Shadow(
+                  blurRadius: 12,
+                  color: Colors.black26,
+                  offset: Offset(2, 4),
+                ),
+              ],
+            ),
                 ),
                 Text(
                   TText.tAppTagLine,
-                  style: Theme.of(context).textTheme.headlineMedium,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ],
             ),
