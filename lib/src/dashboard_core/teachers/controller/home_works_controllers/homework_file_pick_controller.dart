@@ -1,65 +1,146 @@
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get/get.dart';
 
-class HomeworkFileController extends GetxController {
-  var selectedFile = Rxn<File>();
-  var fileName = "".obs;
-  var isUploading = false.obs;
+class HomeworkFileController
+    extends GetxController {
 
-  /// PICK FILE
+  Rxn<File> selectedFile =
+      Rxn<File>();
+
+  RxString fileName = "".obs;
+
+  RxBool isUploading = false.obs;
+
+  /// ================= PICK FILE =================
+
   Future<void> pickFile() async {
+
     try {
-      final result = await FilePicker.platform.pickFiles(
+
+      final result =
+          await FilePicker.platform.pickFiles(
+
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
+
+        allowedExtensions: [
+          'pdf',
+          'png',
+          'jpg',
+          'jpeg',
+        ],
       );
 
-      // ✅ user cancelled
-      if (result == null || result.files.isEmpty) return;
+      /// USER CANCELLED
 
-      final filePath = result.files.single.path;
+      if (result == null ||
+          result.files.isEmpty) {
+        return;
+      }
 
-      if (filePath == null) return;
+      final filePath =
+          result.files.single.path;
 
-      selectedFile.value = File(filePath);
-      fileName.value = result.files.single.name;
+      if (filePath == null) {
+        return;
+      }
+
+      /// SAVE FILE
+
+      selectedFile.value =
+          File(filePath);
+
+      fileName.value =
+          result.files.single.name;
+
+      print(
+        "Selected File => ${fileName.value}",
+      );
+
+      update();
+
     } catch (e) {
-      print("Pick file error: $e");
+
+      print(
+        "Pick file error => $e",
+      );
+
+      Get.snackbar(
+        "Error",
+        "Failed to pick file",
+      );
     }
   }
 
-  /// RESET FILE
+  /// ================= CLEAR FILE =================
+
   void clearFile() {
+
     selectedFile.value = null;
+
     fileName.value = "";
+
+    update();
   }
 
-  /// UPLOAD FILE
-  Future<String?> uploadFile(String homeworkId) async {
-    try {
-      if (selectedFile.value == null) return null;
+  /// ================= UPLOAD FILE =================
 
-      isUploading.value = true;
+  Future<String?> uploadFile(
+  String homeworkId,
+) async {
 
-      final file = selectedFile.value!;
-      final ext = file.path.split('.').last;
+  try {
 
-      final ref = FirebaseStorage.instance
-          .ref()
-          .child("homework_files/$homeworkId.$ext");
+    print(
+      "SELECTED FILE => ${selectedFile.value}",
+    );
 
-      await ref.putFile(file);
-
-      final url = await ref.getDownloadURL();
-
-      isUploading.value = false;
-      return url;
-    } catch (e) {
-      isUploading.value = false;
-      print("Upload error: $e");
+    if (selectedFile.value == null) {
+      print("FILE IS NULL");
       return null;
     }
+
+    isUploading.value = true;
+
+    final file =
+        selectedFile.value!;
+
+    final ext =
+        file.path
+            .split('.')
+            .last;
+
+    final ref =
+        FirebaseStorage.instance
+            .ref()
+            .child(
+              "homework_files/$homeworkId.$ext",
+            );
+
+    await ref.putFile(file);
+
+    print("UPLOAD SUCCESS");
+
+    final url =
+        await ref.getDownloadURL();
+
+    print("URL => $url");
+
+    return url;
+
+  } catch (e) {
+
+    print(
+      "UPLOAD ERROR => $e",
+    );
+
+    return null;
+
+  } finally {
+
+    isUploading.value = false;
   }
+}
 }

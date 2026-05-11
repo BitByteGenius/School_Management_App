@@ -17,7 +17,7 @@ class StudentDashboardScreen extends StatelessWidget {
     StudentDashboard(),
      TravelScreen(),
      StudentAttendanceScreen(),
-    const FeesScreen(),
+    StudentFeeScreen(),
      NoticeScreen(),
   ];
 

@@ -1,5 +1,5 @@
 import 'package:esc/src/dashboard_core/admin/screens/admin_nav_pages.dart';
-import 'package:esc/src/dashboard_core/student/controller/student_nav_controller.dart';
+import 'package:esc/src/dashboard_core/student/screens/student_dashboard_nav.dart';
 import 'package:esc/src/dashboard_core/teachers/screen/teacher_dashboard_navigation.dart';
 import 'package:esc/src/features/authentication/screens/login/login_screen.dart';
 import 'package:esc/src/features/authentication/screens/splash_screen/splash_screen.dart';

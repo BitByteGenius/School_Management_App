@@ -2,6 +2,7 @@ import 'package:esc/src/dashboard_core/common_widgets/stat_grid.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/student/controller/student_dashboard_controller.dart';
 import 'package:esc/src/dashboard_core/student/screens/Drawer/drawer.dart';
+import 'package:esc/src/dashboard_core/student/screens/homeWork/homework_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -187,8 +188,7 @@ class StudentDashboard extends StatelessWidget {
                           StatTile(
                             title: "Tasks",
                             onTap: () {
-                        Get.to(() => (
-                        ));
+                        Get.to(() => StudentHomeworkScreen());
                       },
                             icon: Icons.pending_actions,
                             color: Colors.red,

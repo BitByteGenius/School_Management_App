@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_nav_pages.dart';
-import 'package:esc/src/dashboard_core/student/controller/student_nav_controller.dart';
+import 'package:esc/src/dashboard_core/student/screens/student_dashboard_nav.dart';
 import 'package:esc/src/dashboard_core/teachers/screen/teacher_dashboard_navigation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';

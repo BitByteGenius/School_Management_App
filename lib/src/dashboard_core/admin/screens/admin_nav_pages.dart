@@ -2,7 +2,7 @@ import 'package:esc/src/dashboard_core/admin/controller/admin_nav_controller.dar
 import 'package:esc/src/dashboard_core/admin/screens/teacher_management/teacher_attendence_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_dashboard.dart';
 import 'package:esc/src/dashboard_core/admin/screens/admin_approval_screen.dart';
-import 'package:esc/src/dashboard_core/admin/screens/student_fee_management_screen.dart';
+import 'package:esc/src/dashboard_core/admin/screens/fee_management_screen/student_fee_management_screen.dart';
 import 'package:esc/src/dashboard_core/constants/app_colors.dart';
 import 'package:esc/src/dashboard_core/admin/screens/notice_screen/notice_screen.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +17,7 @@ class AdminNavigationScreen extends StatelessWidget {
     AdminDashboard(),
     AdminApprovalScreen(),
     TeacherAttendenceScreen(),
-     StudentFeeSetupSection(),
+     AdminFeeDashboard(),
     NoticeScreen(),
   ];
 

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/admin/controller/dashboard_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
@@ -106,6 +107,19 @@ if (targetType.value == "class") {
             FieldValue.serverTimestamp(),
       });
 
+       //=============For recent Activity===============
+       if (!Get.isRegistered<DashboardController>()) {
+  Get.put(DashboardController(), permanent: true);
+}
+
+await Get.find<DashboardController>().addActivity(
+  action: "Notice Sent",
+  description:
+      "$teacherName sent a ${category.value} notice",
+  type: "notice",
+);
+
+
       Get.back();
 
       Get.snackbar(
@@ -121,4 +135,7 @@ if (targetType.value == "class") {
       isLoading.value = false;
     }
   }
+
+
+  
 }

@@ -302,6 +302,27 @@ Future<void> submitAttendance() async {
 
     /// IMPORTANT
     await batch.commit();
+     /// ================= ADD ACTIVITY =================
+
+ await _db.collection("activities").add({
+
+  "action": "Attendance Taken",
+
+  "description":
+      "${teacherName.value} took attendance for ${selectedClassName.value} (${selectedPeriod.value} Period)",
+
+  "type": "attendance",
+
+  "teacherName": teacherName.value,
+
+  "className": selectedClassName.value,
+
+  "period": selectedPeriod.value,
+
+  "created_at": FieldValue.serverTimestamp(),
+});
+
+
 
     Get.snackbar(
       "Success",

@@ -10,6 +10,8 @@ class SendNoticeScreen extends StatelessWidget {
   final titleController = TextEditingController();
   final contentController = TextEditingController();
 
+  
+
   final categories = ['general', 'important','Exam', 'academic', 'event'];
   final targets = ['all', 'class'];
 
