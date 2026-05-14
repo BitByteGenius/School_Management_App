@@ -2,6 +2,7 @@
 /// STUDENT ATTENDANCE SCREEN
 /// MONTHLY CALENDAR + PERIOD WISE
 /// =======================================================
+library;
 
 import 'package:esc/src/dashboard_core/common_widgets/dashboard_back_wrapper.dart';
 import 'package:esc/src/dashboard_core/student/controller/student_attendence_controller.dart';

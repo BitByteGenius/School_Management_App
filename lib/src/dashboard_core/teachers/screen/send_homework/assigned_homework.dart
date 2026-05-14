@@ -108,7 +108,7 @@ final HomeworkController controller =
 
                     Obx(() {
                       return DropdownButtonFormField<String>(
-                        value: selectedClass.value,
+                        initialValue: selectedClass.value,
 
                         decoration: InputDecoration(
                           labelText: "Select Class",

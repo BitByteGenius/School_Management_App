@@ -91,7 +91,7 @@ class SendNoticeScreen extends StatelessWidget {
 
                       // CATEGORY
                       DropdownButtonFormField<String>(
-                        value: controller.category.value,
+                        initialValue: controller.category.value,
                         decoration: InputDecoration(
                           labelText: "Category",
                           border: OutlineInputBorder(
@@ -112,7 +112,7 @@ class SendNoticeScreen extends StatelessWidget {
 
                       // TARGET
                       DropdownButtonFormField<String>(
-                        value: controller.targetType.value,
+                        initialValue: controller.targetType.value,
                         decoration: InputDecoration(
                           labelText: "Target Audience",
                           border: OutlineInputBorder(
@@ -135,7 +135,7 @@ class SendNoticeScreen extends StatelessWidget {
                       // CLASS
                       if (controller.targetType.value == 'class')
                         DropdownButtonFormField<String>(
-                          value: controller.selectedClass.value,
+                          initialValue: controller.selectedClass.value,
                           decoration: InputDecoration(
                             labelText: "Select Class",
                             border: OutlineInputBorder(

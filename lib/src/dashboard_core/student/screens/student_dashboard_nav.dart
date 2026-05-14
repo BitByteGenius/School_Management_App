@@ -5,6 +5,7 @@ import 'package:esc/src/dashboard_core/student/screens/fees_screen.dart';
 import 'package:esc/src/dashboard_core/admin/screens/notice_screen/notice_screen.dart';
 import 'package:esc/src/dashboard_core/student/screens/student_dashboard.dart';
 import 'package:esc/src/dashboard_core/teachers/screen/travel_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -17,7 +18,10 @@ class StudentDashboardScreen extends StatelessWidget {
     StudentDashboard(),
      TravelScreen(),
      StudentAttendanceScreen(),
-    StudentFeeScreen(),
+    StudentFeeScreen(
+    studentId:
+        FirebaseAuth.instance.currentUser!.uid,
+  ),
      NoticeScreen(),
   ];
 

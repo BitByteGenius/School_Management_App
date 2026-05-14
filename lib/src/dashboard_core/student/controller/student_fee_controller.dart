@@ -1,19 +1,21 @@
-import 'package:esc/src/dashboard_core/admin/controller/Fees_controller/firebase_fee_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:esc/src/dashboard_core/admin/screens/fee_management_screen/service/firebase_fee_service.dart';
 import 'package:get/get.dart';
 
+
 class StudentFeeController extends GetxController {
-  final FirebaseFeeService _service = FirebaseFeeService();
 
-  var studentFees = [].obs;
-  var payments = [].obs;
+  final FeeService _service = FeeService();
 
-  Future<void> loadStudentFees(String studentId) async {
-    final snapshot = await _service.getStudentFees(studentId);
-    studentFees.value = snapshot.docs;
+  Stream<QuerySnapshot> getStudentFees(
+      String studentId) {
+
+    return _service.getStudentFees(studentId);
   }
 
-  Future<void> loadPayments(String studentId) async {
-    final snapshot = await _service.getPayments(studentId);
-    payments.value = snapshot.docs;
+  Stream<QuerySnapshot> getPayments(
+      String studentId) {
+
+    return _service.getPayments(studentId);
   }
 }

@@ -47,7 +47,6 @@ class DefaultFirebaseOptions {
     projectId: 'college-management-66a58',
     authDomain: 'college-management-66a58.firebaseapp.com',
     storageBucket: 'college-management-66a58.firebasestorage.app',
-    measurementId: 'G-3BX1G9ELPB',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
@@ -64,6 +63,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '204206173326',
     projectId: 'college-management-66a58',
     storageBucket: 'college-management-66a58.firebasestorage.app',
+    androidClientId: '204206173326-a0o6hc9fn7agg9113peqinskla297dkm.apps.googleusercontent.com',
+    iosClientId: '204206173326-gebsm56adlrd29irt83t4u2aa6jnjho6.apps.googleusercontent.com',
     iosBundleId: 'com.example.esc',
   );
 
@@ -73,6 +74,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '204206173326',
     projectId: 'college-management-66a58',
     storageBucket: 'college-management-66a58.firebasestorage.app',
+    androidClientId: '204206173326-a0o6hc9fn7agg9113peqinskla297dkm.apps.googleusercontent.com',
+    iosClientId: '204206173326-gebsm56adlrd29irt83t4u2aa6jnjho6.apps.googleusercontent.com',
     iosBundleId: 'com.example.esc',
   );
 
@@ -83,6 +86,6 @@ class DefaultFirebaseOptions {
     projectId: 'college-management-66a58',
     authDomain: 'college-management-66a58.firebaseapp.com',
     storageBucket: 'college-management-66a58.firebasestorage.app',
-    measurementId: 'G-RSSX114QRC',
   );
+
 }

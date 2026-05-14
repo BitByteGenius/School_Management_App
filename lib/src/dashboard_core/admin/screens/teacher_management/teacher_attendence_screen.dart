@@ -62,7 +62,7 @@ class TeacherAttendenceScreen extends StatelessWidget {
             return ListView(
               padding: EdgeInsets.all(size.width < 600 ? 12 : 16),
               children: [
-                ...teachers.map((t) => _attendanceCard(t, size)).toList(),
+                ...teachers.map((t) => _attendanceCard(t, size)),
       
                 const SizedBox(height: 20),
       

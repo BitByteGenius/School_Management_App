@@ -17,7 +17,7 @@ class AdminNavigationScreen extends StatelessWidget {
     AdminDashboard(),
     AdminApprovalScreen(),
     TeacherAttendenceScreen(),
-     AdminFeeDashboard(),
+     FeeDashboardScreen(),
     NoticeScreen(),
   ];
 

@@ -1,4 +1,5 @@
 /// ================= TEACHER DASHBOARD SCREEN =================
+library;
 
 import 'package:esc/src/dashboard_core/admin/controller/subjects_controller.dart';
 import 'package:esc/src/dashboard_core/admin/models/subject_modals.dart';

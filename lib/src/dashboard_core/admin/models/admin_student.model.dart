@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:esc/src/dashboard_core/admin/models/student_fee_installment_model.dart';
+import 'package:esc/src/dashboard_core/admin/models/fee%20modals/student_fee_installment_model.dart';
 
 class StudentModel {
   String? id;

@@ -117,7 +117,7 @@ class _StudentProfileEditScreenState
       prefixIcon: Icon(Icons.school),
     ),
     child: Text(
-      className != null ? className : "Not Assigned",
+      className ?? "Not Assigned",
       style: const TextStyle(fontSize: 16),
     ),
   );
@@ -178,7 +178,7 @@ class _StudentProfileEditScreenState
                 Expanded(
                   child: Obx(
                     () => DropdownButtonFormField(
-                      value: controller.selectedGender.value,
+                      initialValue: controller.selectedGender.value,
                       decoration: const InputDecoration(
                         labelText: "Gender",
                         prefixIcon: Icon(Icons.people),

@@ -18,11 +18,10 @@ class TImages {
       "assets/images/welcome_images/Welcome-screen-image.png";
 
   //----LOGO IMAGE-----
-  static const String tLogoinImage = "assets/images/welcome_images/login_image.png";
+  static const String tLogoinImage = "assets/images/login/login_image.png";
+  static const String tWelcomeLogo = "assets/logo/welcome_logo.png";
 
   //---Forget Pwasword---
   static const String tForgetPasswordImage =
       "assets/images/forget_password/forget-password.png";
-
-
 }

@@ -73,7 +73,7 @@ class SignupScreen extends StatelessWidget {
 
                 // 🔷 ROLE DROPDOWN
                 DropdownButtonFormField<String>(
-                  value: controller.selectedRole.value,
+                  initialValue: controller.selectedRole.value,
                   decoration: const InputDecoration(
                     labelText: "Select Role",
                     prefixIcon: Icon(Icons.work),
@@ -95,7 +95,7 @@ class SignupScreen extends StatelessWidget {
 
                   // CLASS DROPDOWN (FROM FIREBASE)
                   DropdownButtonFormField<String>(
-                    value: controller.selectedClass.value,
+                    initialValue: controller.selectedClass.value,
                     decoration: const InputDecoration(
                       labelText: "Select Class",
                       prefixIcon: Icon(Icons.class_),

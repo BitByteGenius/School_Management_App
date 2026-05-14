@@ -59,7 +59,7 @@ class TeacherReportController extends GetxController {
                         _cell("${r['percentage'].toStringAsFixed(0)}%"),
                       ],
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ],

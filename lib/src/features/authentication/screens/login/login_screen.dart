@@ -69,7 +69,7 @@ class LoginScreen extends StatelessWidget {
 
                       // 🔷 ROLE DROPDOWN
                       DropdownButtonFormField<String>(
-                        value: controller.selectedRole.value,
+                        initialValue: controller.selectedRole.value,
                         decoration: const InputDecoration(
                           labelText: "Login As",
                           prefixIcon: Icon(Icons.person_outline),

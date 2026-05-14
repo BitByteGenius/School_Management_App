@@ -1,9 +1,12 @@
 import 'package:esc/src/features/controllers/auth_controller.dart';
+import 'package:esc/src/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   final controller = Get.put(AuthController());
+
+   RoleSelectionScreen({super.key});
 
   Widget roleTile(String title, String role) {
     return GestureDetector(
@@ -40,7 +43,7 @@ class RoleSelectionScreen extends StatelessWidget {
           children: [
           const SizedBox(height: 80),
             Image.asset(
-             'assets/images/Burger.png',
+              TImages.tWelcomeLogo,
            width: 140,
             height: 140,
            fit: BoxFit.cover,
